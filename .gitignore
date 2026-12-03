@@ -1,10 +1,12 @@
-# Ignorar modelos entrenados y checkpoints
 outputs/
+wandb/
+.venv/
+.env
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
 *.pt
 *.bin
 *.safetensors
-
-# Ignorar archivos de sistema y python cache
-__pycache__/
-.ipynb_checkpoints/
-.DS_Store
