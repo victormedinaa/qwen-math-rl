@@ -1,0 +1,22 @@
+name: smoke
+seed: 0
+output_dir: outputs/smoke
+model:
+  name: Qwen/Qwen2.5-0.5B-Instruct
+  tiny_random: true
+data:
+  source: synthetic
+  max_examples: 8
+reward:
+  correctness_weight: 1.0
+  format_weight: 0.2
+grpo:
+  learning_rate: 1.0e-4
+  max_steps: 1
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 1
+  num_generations: 4
+  max_completion_length: 16
+  beta: 0.0
+  loss_type: dr_grpo
+  scale_rewards: none
