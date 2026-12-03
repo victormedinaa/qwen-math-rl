@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+title: qwen-math-rl
+abstract: GRPO with verifiable rewards for small Qwen models on grade-school and competition math.
+type: software
+authors:
+  - family-names: Medina
+    given-names: Victor
+repository-code: https://github.com/victormedinaa/qwen-math-rl
+license: MIT
