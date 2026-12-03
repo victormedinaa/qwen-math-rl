@@ -1,0 +1,76 @@
+[project]
+name = "qwen-math-rl"
+version = "0.1.0"
+description = "GRPO with verifiable rewards for small Qwen models on grade-school and competition math."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=3.0",
+    "peft>=0.13",
+    "pydantic>=2.8",
+    "pyyaml>=6.0",
+    "torch>=2.4",
+    "transformers>=4.50",
+    "trl==1.19.0",
+]
+
+[project.scripts]
+train = "qwen_math_rl.train:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.11",
+    "pre-commit>=3.8",
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qwen_math_rl"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "PL", "RUF", "NPY", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["trl", "trl.*"]
+implicit_reexport = true
+
+[[tool.mypy.overrides]]
+module = ["datasets", "datasets.*", "peft", "peft.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-m 'not slow and not gpu'"
+testpaths = ["tests"]
+markers = [
+    "slow: tests that take more than a few seconds",
+    "gpu: tests that need a CUDA device",
+]
