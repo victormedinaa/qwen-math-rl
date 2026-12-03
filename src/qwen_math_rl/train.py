@@ -22,6 +22,7 @@ from trl import GRPOConfig, GRPOTrainer
 from qwen_math_rl.config import RunConfig, load_config
 from qwen_math_rl.prompts import build_dataset
 from qwen_math_rl.rewards import correctness_reward, format_reward
+from qwen_math_rl.tiny_tokenizer import build_tiny_tokenizer
 
 LOGGER = logging.getLogger(__name__)
 TINY_HIDDEN_SIZE = 32
@@ -47,6 +48,13 @@ def build_model(config: RunConfig, tokenizer: PreTrainedTokenizerBase) -> PreTra
     )
     model: PreTrainedModel = AutoModelForCausalLM.from_config(tiny)  # type: ignore[no-untyped-call]
     return model
+
+
+def build_tokenizer(config: RunConfig) -> PreTrainedTokenizerBase:
+    """Return the in-code tokenizer for tiny runs, otherwise download the model's tokenizer."""
+    if config.model.tiny_random:
+        return build_tiny_tokenizer()
+    return AutoTokenizer.from_pretrained(config.model.name, padding_side="left")
 
 
 def build_training_args(config: RunConfig) -> GRPOConfig:
@@ -99,7 +107,7 @@ def write_run_record(config: RunConfig) -> None:
 
 def run(config: RunConfig) -> None:
     write_run_record(config)
-    tokenizer = AutoTokenizer.from_pretrained(config.model.name, padding_side="left")
+    tokenizer = build_tokenizer(config)
     dataset: Dataset = build_dataset(config.data)
     trainer = GRPOTrainer(
         model=build_model(config, tokenizer),
