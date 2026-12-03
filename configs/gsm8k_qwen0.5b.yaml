@@ -1,0 +1,20 @@
+name: gsm8k_qwen0.5b
+seed: 0
+output_dir: outputs/gsm8k_qwen0.5b
+model:
+  name: Qwen/Qwen2.5-0.5B-Instruct
+data:
+  source: gsm8k
+reward:
+  correctness_weight: 2.0
+  format_weight: 0.5
+grpo:
+  learning_rate: 5.0e-6
+  max_steps: 400
+  per_device_batch_size: 8
+  gradient_accumulation_steps: 2
+  num_generations: 8
+  max_completion_length: 512
+  beta: 0.0
+  loss_type: dr_grpo
+  scale_rewards: none
