@@ -1,0 +1,182 @@
+"""Answer rewards compared in the audit, behind one `AnswerReward` protocol.
+
+Each reward judges one response against one gold answer string. The registry
+`REWARD_FACTORIES` maps a config name to a constructor; the composition roots
+(`train`, `audit-rewards`, `verify-answer`) build rewards only through
+`build_answer_reward`.
+"""
+
+import re
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from enum import StrEnum
+from typing import Final, Literal, Protocol, get_args
+
+from trl.rewards import accuracy_reward
+
+from qwen_math_rl.answer_policy import Violation, commit_answer
+from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
+from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
+
+RewardName = Literal[
+    "exact-match", "last-number", "math-verify", "trl-accuracy", "policy", "policy-es"
+]
+REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
+LAST_NUMBER: Final = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+MULTIPLE_VALUES: Final = re.compile(r"\d\s*[,;]\s+[-+]?\d|\d\s*;\s*[-+]?\d|\d\s*\n\s*[-+]?\d")
+LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
+LETTER: Final = re.compile(r"[A-Za-z]")
+GOLD_CONVENTIONS: Final = (NumberConvention.EN,)
+
+
+class Outcome(StrEnum):
+    """Whether a reward paid out, refused, or ran out of time."""
+
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    TIMEOUT = "timeout"
+
+
+@dataclass(frozen=True)
+class Judgement:
+    """A reward's decision on one response and the reason for it."""
+
+    outcome: Outcome
+    reason: str
+
+    @property
+    def reward(self) -> float:
+        """1.0 when accepted, otherwise 0.0 (a timeout earns nothing)."""
+        return 1.0 if self.outcome is Outcome.ACCEPTED else 0.0
+
+
+def accepted(reason: str) -> Judgement:
+    return Judgement(Outcome.ACCEPTED, reason)
+
+
+def rejected(reason: str) -> Judgement:
+    return Judgement(Outcome.REJECTED, reason)
+
+
+def from_equivalence(result: Equivalence) -> Judgement:
+    if result is Equivalence.TIMEOUT:
+        return Judgement(Outcome.TIMEOUT, "math-verify timed out")
+    if result is Equivalence.EQUAL:
+        return accepted("math-verify: equivalent")
+    return rejected("math-verify: not equivalent")
+
+
+class AnswerReward(Protocol):
+    """Judges whether a response earns the correctness reward for a gold answer."""
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        """Return the decision for `response` given the dataset's `gold` string."""
+        ...
+
+
+class ExactMatchReward:
+    """The repository's original reward, kept as the reference implementation.
+
+    It takes the text after the last `<answer>` and before the next `</answer>`
+    (the whole response when there is no tag) and pays only on string equality
+    with the gold answer.
+    """
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        extracted = response.rsplit("<answer>", 1)[-1].split("</answer>", 1)[0].strip()
+        if extracted == gold:
+            return accepted("string equal")
+        return rejected("string differs")
+
+
+class LastNumberReward:
+    """Pays when the last number written anywhere in the response equals the gold value."""
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        numbers = LAST_NUMBER.findall(response)
+        if not numbers:
+            return rejected("no number in response")
+        last = numbers[-1].replace(",", "")
+        gold_value = parse_plain_number(gold, GOLD_CONVENTIONS)
+        try:
+            equal = Decimal(last) == gold_value if gold_value is not None else last == gold
+        except InvalidOperation:
+            return rejected("last number unreadable")
+        return accepted("last number equal") if equal else rejected("last number differs")
+
+
+class MathVerifyReward:
+    """Math-Verify with every default, applied to the full response text."""
+
+    def __init__(self, worker: MathVerifyWorker) -> None:
+        self.worker = worker
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        return from_equivalence(self.worker.check(ParseMode.DEFAULTS, gold, response))
+
+
+class TrlAccuracyReward:
+    """TRL's `trl.rewards.accuracy_reward`, which runs Math-Verify on LaTeX-anchored answers."""
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        [score] = accuracy_reward([[{"role": "assistant", "content": response}]], [gold])
+        if score is None:
+            return rejected("gold unparseable, example skipped")
+        return accepted("trl accuracy 1.0") if score > 0 else rejected("trl accuracy 0.0")
+
+
+class PolicyVerifier:
+    """The answer policy of `answer_policy`, then value equivalence.
+
+    Numeric golds are compared exactly as `Decimal` values read under
+    `conventions`, with no SymPy and no rounding. An answer that is written
+    with digits and separators but is not valid under `conventions` is rejected
+    rather than passed on. Other answers, and every non-numeric gold, go to
+    Math-Verify in the worker process.
+    """
+
+    def __init__(self, worker: MathVerifyWorker, conventions: Sequence[NumberConvention]) -> None:
+        self.worker = worker
+        self.conventions = tuple(conventions)
+
+    def judge(self, response: str, gold: str) -> Judgement:
+        committed = commit_answer(response)
+        if isinstance(committed, Violation):
+            return rejected(committed.value)
+        gold_value = parse_plain_number(gold, GOLD_CONVENTIONS)
+        if gold_value is None:
+            return self._symbolic(committed.text, gold)
+        return self._numeric(committed.text, gold, gold_value)
+
+    def _numeric(self, answer: str, gold: str, gold_value: Decimal) -> Judgement:
+        if MULTIPLE_VALUES.search(answer):
+            return rejected("more than one value in the answer")
+        value = parse_plain_number(answer, self.conventions)
+        if value is not None:
+            return (
+                accepted("numeric: equal") if value == gold_value else rejected("numeric: differs")
+            )
+        if looks_like_number(answer):
+            return rejected("number not valid under the configured conventions")
+        if LETTER.search(LATEX_COMMAND.sub("", answer)):
+            return rejected("answer is not a number or expression")
+        return self._symbolic(answer, gold)
+
+    def _symbolic(self, answer: str, gold: str) -> Judgement:
+        return from_equivalence(self.worker.check(ParseMode.ANSWER, gold, answer))
+
+
+REWARD_FACTORIES: Final[dict[RewardName, Callable[[MathVerifyWorker], AnswerReward]]] = {
+    "exact-match": lambda _: ExactMatchReward(),
+    "last-number": lambda _: LastNumberReward(),
+    "math-verify": MathVerifyReward,
+    "trl-accuracy": lambda _: TrlAccuracyReward(),
+    "policy": lambda worker: PolicyVerifier(worker, (NumberConvention.EN,)),
+    "policy-es": lambda worker: PolicyVerifier(worker, (NumberConvention.ES, NumberConvention.EN)),
+}
+
+
+def build_answer_reward(name: RewardName, worker: MathVerifyWorker) -> AnswerReward:
+    """Construct the reward registered under `name`, sharing `worker` for Math-Verify."""
+    return REWARD_FACTORIES[name](worker)
