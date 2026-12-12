@@ -6,6 +6,7 @@ model:
 data:
   source: gsm8k
 reward:
+  correctness: policy
   correctness_weight: 2.0
   format_weight: 0.5
 grpo:

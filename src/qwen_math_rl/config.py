@@ -6,6 +6,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from qwen_math_rl.answer_rewards import RewardName
+
 
 class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -22,6 +24,8 @@ class DataConfig(Frozen):
 
 
 class RewardConfig(Frozen):
+    correctness: RewardName = "policy"
+    timeout_seconds: float = Field(default=5.0, gt=0)
     correctness_weight: float = Field(default=2.0, ge=0)
     format_weight: float = Field(default=0.5, ge=0)
 
