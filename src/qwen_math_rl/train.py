@@ -17,7 +17,9 @@ from transformers import (
 )
 from trl import GRPOConfig, GRPOTrainer
 
+from qwen_math_rl.answer_rewards import build_answer_reward
 from qwen_math_rl.config import RunConfig, load_config
+from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.prompts import build_dataset
 from qwen_math_rl.provenance import git_sha, package_versions
 from qwen_math_rl.rewards import correctness_reward, format_reward
@@ -98,14 +100,16 @@ def run(config: RunConfig) -> None:
     write_run_record(config)
     tokenizer = build_tokenizer(config)
     dataset: Dataset = build_dataset(config.data)
-    trainer = GRPOTrainer(
-        model=build_model(config, tokenizer),
-        processing_class=tokenizer,
-        reward_funcs=[correctness_reward, format_reward],
-        args=build_training_args(config),
-        train_dataset=dataset,
-    )
-    trainer.train()
+    with MathVerifyWorker(config.reward.timeout_seconds) as worker:
+        answer_reward = build_answer_reward(config.reward.correctness, worker)
+        trainer = GRPOTrainer(
+            model=build_model(config, tokenizer),
+            processing_class=tokenizer,
+            reward_funcs=[correctness_reward(answer_reward), format_reward],
+            args=build_training_args(config),
+            train_dataset=dataset,
+        )
+        trainer.train()
 
 
 def main(argv: list[str] | None = None) -> None:

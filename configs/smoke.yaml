@@ -8,6 +8,7 @@ data:
   source: synthetic
   max_examples: 8
 reward:
+  correctness: policy
   correctness_weight: 1.0
   format_weight: 0.2
 grpo:
