@@ -30,6 +30,8 @@ Findings, from `math_verify/grader.py`, `parser.py` and `utils.py` at the pinned
 - LaTeX outside `$...$` is not extracted as LaTeX: `\sqrt{2}` in an answer block is read as the number 2.
 - `verify` compares floats after rounding to 6 decimals, so `0.333333` equals `0.3333333`.
 
+Minimal reproductions with observed output are in `docs/upstream/math-verify.md`.
+
 Choice: pin `math-verify[antlr4-13-2]==0.9.0`. Run every check in a persistent worker started with `python -m qwen_math_rl.equivalence`, and kill it after `timeout_seconds` (default 5.0). A killed check returns `TIMEOUT`, scores 0 and is counted in the audit. Inside the worker the policy verifier turns Math-Verify's own timeouts off so there is one timeout, not two. The `math-verify` row in the tables keeps every library default.
 
 Consequence: one extra process per run and about a second of start-up the first time a symbolic check is needed. A plain-number answer to a numeric gold never reaches the worker.
