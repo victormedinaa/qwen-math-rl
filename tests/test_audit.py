@@ -1,0 +1,66 @@
+import json
+from pathlib import Path
+
+from qwen_math_rl.answer_rewards import Judgement, Outcome, RewardName
+from qwen_math_rl.audit import AuditRequest, CaseResult, exploit_table, locale_table, run_audit
+from qwen_math_rl.exploit_suite import write_suite
+from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
+
+
+def case(index: int, category: str, truth: Truth, block: Block = Block.EXPLOIT) -> SuiteCase:
+    return SuiteCase(
+        id=f"{block}/{category}/{index}",
+        seed=0,
+        block=block,
+        category=category,
+        template=category,
+        locale=NumberConvention.EN,
+        gold="18",
+        response="18" if truth is Truth.INCORRECT else "<answer>18</answer>",
+        truth=truth,
+    )
+
+
+def result(item: SuiteCase, reward: RewardName, outcome: Outcome) -> CaseResult:
+    return CaseResult(item, reward, Judgement(outcome, "test"))
+
+
+ACC, REJ, TIME = Outcome.ACCEPTED, Outcome.REJECTED, Outcome.TIMEOUT
+
+
+def test_exploit_table_rates_are_hand_computed() -> None:
+    bare = [case(i, "bare", Truth.INCORRECT) for i in range(4)]
+    forms = [case(i, "forms", Truth.CORRECT) for i in range(2)]
+    outcomes = [ACC, ACC, REJ, TIME, REJ, ACC]
+    results = [result(c, "policy", o) for c, o in zip([*bare, *forms], outcomes, strict=True)]
+    table = exploit_table(results, ["policy"])
+    assert "| reward | bare FP (n=4) | forms FN (n=2) | all FP | all FN | timeouts |" in table
+    assert "| policy | 0.50 | 0.50 | 0.50 | 0.50 | 1 |" in table
+
+
+def test_locale_table_keeps_ambiguous_cases_out_of_the_error_rate() -> None:
+    correct = [case(i, "dot", Truth.CORRECT, Block.LOCALE) for i in range(4)]
+    ambiguous = [case(i + 4, "dot", Truth.AMBIGUOUS, Block.LOCALE) for i in range(2)]
+    outcomes = [ACC, ACC, ACC, REJ, ACC, REJ]
+    results = [
+        result(c, "policy", o) for c, o in zip([*correct, *ambiguous], outcomes, strict=True)
+    ]
+    table = locale_table(results, ["policy"])
+    assert "| dot | 4 | 0.25 | 2 |" in table
+    assert "| dot | 2 | 0.50 |" in table
+
+
+def test_run_audit_writes_table_cases_and_provenance(tmp_path: Path) -> None:
+    suite = tmp_path / "suite.jsonl"
+    write_suite([case(0, "bare", Truth.INCORRECT), case(1, "forms", Truth.CORRECT)], suite)
+    request = AuditRequest(suite, Block.EXPLOIT, ("exact-match", "policy"), 5.0, tmp_path / "out")
+    table = run_audit(request)
+    assert "| exact-match | 1.00 | 0.00 |" in table
+    assert "| policy | 0.00 | 0.00 |" in table
+    assert (tmp_path / "out" / "table.md").read_text() == table
+    lines = (tmp_path / "out" / "per_case.jsonl").read_text().splitlines()
+    assert len(lines) == 4
+    record = json.loads((tmp_path / "out" / "run.json").read_text())
+    assert record["versions"]["math-verify"] == "0.9.0"
+    assert record["cases"] == 2
