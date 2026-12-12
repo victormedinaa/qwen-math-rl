@@ -20,7 +20,9 @@ dependencies = [
 
 [project.scripts]
 train = "qwen_math_rl.train:main"
+audit-rewards = "qwen_math_rl.audit:main"
 build-exploit-suite = "qwen_math_rl.exploit_suite:main"
+verify-answer = "qwen_math_rl.answer_cli:main"
 
 [dependency-groups]
 dev = [
