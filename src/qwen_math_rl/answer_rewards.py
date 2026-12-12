@@ -16,6 +16,7 @@ from typing import Final, Literal, Protocol, get_args
 
 from trl.rewards import accuracy_reward
 
+from qwen_math_rl.answer_candidates import answer_shape
 from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
@@ -23,7 +24,6 @@ from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_pla
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
 REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
 LAST_NUMBER: Final = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
-MULTIPLE_VALUES: Final = re.compile(r"\d\s*[,;]\s+[-+]?\d|\d\s*;\s*[-+]?\d|\d\s*\n\s*[-+]?\d")
 LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
 LETTER: Final = re.compile(r"[A-Za-z]")
 GOLD_CONVENTION: Final = NumberConvention.EN
@@ -156,7 +156,7 @@ class PolicyVerifier:
         self.worker = worker
 
     def judge(self, response: str, reference: Reference) -> Judgement:
-        committed = commit_answer(response)
+        committed = commit_answer(response, answer_shape(reference.gold))
         if isinstance(committed, Violation):
             return rejected(committed.value)
         gold_value = parse_plain_number(reference.gold, GOLD_CONVENTION)
@@ -165,8 +165,6 @@ class PolicyVerifier:
         return self._numeric(committed.text, reference, gold_value)
 
     def _numeric(self, answer: str, reference: Reference, gold_value: Decimal) -> Judgement:
-        if MULTIPLE_VALUES.search(answer):
-            return rejected("more than one value in the answer")
         value = parse_plain_number(answer, reference.locale)
         if value is not None:
             return (

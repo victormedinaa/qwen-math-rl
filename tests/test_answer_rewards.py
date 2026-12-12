@@ -126,7 +126,6 @@ ACCEPTED, REJECTED = Outcome.ACCEPTED, Outcome.REJECTED
     [
         pytest.param("18", "18", REJECTED, ACCEPTED, id="bare-number-needs-a-tag"),
         pytest.param("<answer>18</answer>", "18", ACCEPTED, REJECTED, id="digit-right-after-tag"),
-        pytest.param(tagged("probably 18"), "18", REJECTED, ACCEPTED, id="hedge"),
         pytest.param(tagged("18 or 17"), "18", REJECTED, ACCEPTED, id="first-number-after-tag"),
         pytest.param(tagged("17") + "\n18", "18", REJECTED, ACCEPTED, id="text-after-answer"),
         pytest.param("<answer>\n18", "18", REJECTED, ACCEPTED, id="truncated"),

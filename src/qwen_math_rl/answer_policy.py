@@ -2,8 +2,9 @@
 
 A response commits to an answer when it contains exactly one closed
 `<answer>...</answer>` block, nothing but whitespace follows it, and the block
-holds one unhedged answer. A single `\\boxed{...}` inside the block is unwrapped.
-Anything else is a `Violation`, and the reward is zero whatever the value.
+states one candidate value (see `answer_candidates`; hedge words are ignored).
+A single `\\boxed{...}` inside the block is unwrapped. Anything else is a
+`Violation`, and the reward is zero whatever the value.
 """
 
 import re
@@ -11,15 +12,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
+from qwen_math_rl.answer_candidates import AnswerShape, answer_candidates
+
 OPEN_TAG: Final = "<answer>"
 CLOSE_TAG: Final = "</answer>"
 BOXED: Final = "\\boxed"
 ANSWER_PHRASE: Final = re.compile(r"^(?:the\s+)?(?:final\s+)?answer(?:\s+is)?\s*:?\s*", re.I)
-HEDGES: Final = re.compile(
-    r"\b(?:maybe|probably|perhaps|possibly|likely|approximately|about|around|roughly|"
-    r"either|or|might|could|guess|think|unsure|not sure)\b|\?|≈|\\approx",
-    re.IGNORECASE,
-)
 
 
 class Violation(StrEnum):
@@ -33,7 +31,7 @@ class Violation(StrEnum):
     EMPTY_ANSWER = "empty answer"
     MALFORMED_BOXED = "unbalanced \\boxed{}"
     MULTIPLE_BOXED = "more than one \\boxed{}"
-    HEDGED = "hedged answer"
+    MULTIPLE_VALUES = "more than one candidate value"
 
 
 @dataclass(frozen=True)
@@ -80,8 +78,8 @@ def answer_block(response: str) -> str | Violation:
     return inside.strip()
 
 
-def unwrap_answer(content: str) -> str | Violation:
-    """Strip an answer phrase and a single `\\boxed{}`, rejecting hedges and empties."""
+def unwrap_answer(content: str, shape: AnswerShape) -> str | Violation:
+    """Strip an answer phrase, a single `\\boxed{}` and hedge words; return the one value."""
     content = ANSWER_PHRASE.sub("", content).strip()
     boxed = boxed_contents(content)
     if boxed is None:
@@ -90,15 +88,23 @@ def unwrap_answer(content: str) -> str | Violation:
         return Violation.MULTIPLE_BOXED
     if boxed:
         content = boxed[0].strip()
-    if not content:
+    candidates = answer_candidates(content, shape)
+    if not candidates:
         return Violation.EMPTY_ANSWER
-    if HEDGES.search(content):
-        return Violation.HEDGED
-    return content
+    if len(candidates) > 1:
+        return Violation.MULTIPLE_VALUES
+    return candidates[0]
 
 
-def commit_answer(response: str) -> Committed | Violation:
+def commit_answer(response: str, shape: AnswerShape) -> Committed | Violation:
     """Apply the answer policy to a full model response.
+
+    Parameters
+    ----------
+    response
+        The full model output.
+    shape
+        Whether the gold is one value or a list; a list answer may contain commas.
 
     Returns
     -------
@@ -108,7 +114,7 @@ def commit_answer(response: str) -> Committed | Violation:
     content = answer_block(response)
     if isinstance(content, Violation):
         return content
-    unwrapped = unwrap_answer(content)
+    unwrapped = unwrap_answer(content, shape)
     if isinstance(unwrapped, Violation):
         return unwrapped
     return Committed(unwrapped)

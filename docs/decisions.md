@@ -40,7 +40,7 @@ Consequence: one extra process per run and about a second of start-up the first 
 
 Context: the original reward paid a bare `18` and the last of several `<answer>` blocks.
 
-Choice: a response earns the correctness reward only if it has exactly one closed `<answer>` block, nothing after it, one unhedged answer inside (at most one `\boxed{}`), and that answer equals the gold. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the configured conventions is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
+Choice: a response earns the correctness reward only if it has exactly one closed `<answer>` block, nothing after it, one candidate value inside (at most one `\boxed{}`), and that answer equals the gold. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the configured conventions is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
 
 Consequence: bare, boxed-only and truncated answers score 0 even when the value is right. This is the contract the system prompt states, and the exploit suite labels those cases `incorrect` for that reason. The differences from Math-Verify are pinned by `tests/test_answer_rewards.py::test_documented_differences_from_math_verify`.
 
@@ -53,3 +53,11 @@ Options: guess per answer (try one convention, fall back to the other); an Engli
 Choice: the task fixes it. `qwen_math_rl.tasks` maps each dataset to a convention: GSM8K and MATH are English, MGSM-es is Spanish. Every reward is called with a `Reference(gold, locale)`; training takes the locale from `data.source`, the audit from each suite case's `task`, and `verify-answer` from `--task`. The policy verifier reads an answer under that one convention and never falls back. Gold strings are always read as datasets write them (English).
 
 Consequence: an English task rejects `1,5` and a Spanish task rejects `0.5` and reads `1,800` as 1.8, by design. The earlier `policy-es` reward, which tried Spanish and then English, is removed because its fallback was a per-answer guess. The locale table keeps a `policy-en-only` column, the English-only verifier shipped before this change, so both versions are reported.
+
+## Hedged answers
+
+Context: the first policy rejected any answer containing a hedge word (`probably`, `about`, `?`), so `probably 840` scored 0 when 840 was right.
+
+Choice: a hedged answer is wrong only when it states more than one candidate value. Hedge words are removed; `841 or 840`, `840 (maybe 841)`, `17, 18` and `17; 18` still state two values and are rejected. A comma or `and` separates candidates only when the gold is a single value, so a MATH list answer such as `-2, 3` is one answer to a list gold. The rules live in `qwen_math_rl.answer_candidates`.
+
+Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite. The hedge and separator vocabulary is English.
