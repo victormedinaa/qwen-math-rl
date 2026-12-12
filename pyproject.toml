@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 train = "qwen_math_rl.train:main"
+build-exploit-suite = "qwen_math_rl.exploit_suite:main"
 
 [dependency-groups]
 dev = [
