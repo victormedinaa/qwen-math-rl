@@ -9,6 +9,7 @@ authors = [{ name = "Victor Medina" }]
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "datasets>=3.0",
+    "math-verify[antlr4-13-2]==0.9.0",
     "peft>=0.13",
     "pydantic>=2.8",
     "pyyaml>=6.0",
@@ -66,7 +67,7 @@ module = ["trl", "trl.*"]
 implicit_reexport = true
 
 [[tool.mypy.overrides]]
-module = ["datasets", "datasets.*", "peft", "peft.*"]
+module = ["datasets", "datasets.*", "peft", "peft.*", "math_verify", "math_verify.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
