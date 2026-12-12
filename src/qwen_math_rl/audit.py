@@ -27,7 +27,7 @@ from qwen_math_rl.answer_rewards import (
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
-from qwen_math_rl.provenance import git_sha, package_versions, working_tree_clean
+from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
 from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
 
 LOGGER = logging.getLogger(__name__)
@@ -231,7 +231,7 @@ def run_record(
         },
         "math_verify_extra": MATH_VERIFY_EXTRA,
         "git_sha": git_sha(),
-        "working_tree_clean": working_tree_clean(),
+        "tracked_files_clean": tracked_files_clean(),
         "versions": package_versions(VERIFIER_PACKAGES),
         "python": sys.version.split()[0],
         "wall_seconds": round(seconds, 1),
