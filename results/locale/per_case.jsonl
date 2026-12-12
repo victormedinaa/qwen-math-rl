@@ -1,0 +1,720 @@
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/0", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/1", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/2", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/3", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/4", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_integer/5", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/0", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/1", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/2", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/3", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/4", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "exact-match", "outcome": "accepted", "reason": "string equal"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/plain_decimal/5", "category": "plain", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/0", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/1", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/2", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/3", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/4", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_multi_group/5", "category": "thousands_dot", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_single_group/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/0", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/1", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/2", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/3", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/4", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_english_three_zeros/5", "category": "thousands_dot", "truth": "ambiguous", "reward": "policy-es", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/0", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/1", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/2", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/3", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/4", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/comma_decimal/5", "category": "decimal_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/0", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/1", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/2", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/3", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/4", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/comma_three_decimals/5", "category": "decimal_comma", "truth": "ambiguous", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/0", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/1", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/2", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/3", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/4", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/dot_and_comma/5", "category": "dot_and_comma", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/0", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/1", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/2", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/3", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/4", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_integer/5", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/0", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/1", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/2", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/3", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/4", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_ascii_decimal/5", "category": "space_ascii", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/0", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/1", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/2", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/3", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/4", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_integer/5", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/0", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/1", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/2", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/3", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/4", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_nbsp_decimal/5", "category": "space_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_integer/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/0", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/1", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/2", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/3", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/4", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/space_narrow_nbsp_decimal/5", "category": "space_narrow_nbsp", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/0", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/1", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/2", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/3", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/4", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_attached/5", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/0", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/1", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/2", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/3", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/4", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_spaced/5", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/0", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/1", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/2", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/3", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/4", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "accepted", "reason": "last number equal"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_words/5", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/0", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/1", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/2", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/3", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/4", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "math-verify", "outcome": "accepted", "reason": "math-verify: equivalent"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "number not valid under the configured conventions"}
+{"id": "locale/percent_decimal_comma/5", "category": "percent", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/0", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/1", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/2", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/3", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/4", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "numeric: differs"}
+{"id": "locale/mil_integer/5", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/0", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/1", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/2", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/3", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/4", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "exact-match", "outcome": "rejected", "reason": "string differs"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "last-number", "outcome": "rejected", "reason": "last number differs"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "math-verify", "outcome": "rejected", "reason": "math-verify: not equivalent"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "trl-accuracy", "outcome": "rejected", "reason": "trl accuracy 0.0"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "policy", "outcome": "rejected", "reason": "answer is not a number or expression"}
+{"id": "locale/mil_decimal/5", "category": "mil", "truth": "correct", "reward": "policy-es", "outcome": "accepted", "reason": "numeric: equal"}

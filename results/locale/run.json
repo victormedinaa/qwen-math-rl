@@ -1,0 +1,38 @@
+{
+  "suite": "data/exploit_suite.jsonl",
+  "suite_sha256": "2c0dbda2f2e4b3358cc434cec64f7758019b81f24eb6dd834967784b8852b61f",
+  "suite_seeds": [
+    0
+  ],
+  "block": "locale",
+  "cases": 120,
+  "rewards": [
+    "exact-match",
+    "last-number",
+    "math-verify",
+    "trl-accuracy",
+    "policy",
+    "policy-es"
+  ],
+  "timeout_seconds": 5.0,
+  "timeouts": {
+    "exact-match": 0,
+    "last-number": 0,
+    "math-verify": 0,
+    "trl-accuracy": 0,
+    "policy": 0,
+    "policy-es": 0
+  },
+  "math_verify_extra": "antlr4-13-2",
+  "git_sha": "69a0f16ca91d8476b3a14d535f242623c85f7bb3",
+  "tracked_files_clean": true,
+  "versions": {
+    "math-verify": "0.9.0",
+    "latex2sympy2-extended": "1.11.0",
+    "antlr4-python3-runtime": "4.13.2",
+    "sympy": "1.14.0",
+    "trl": "1.19.0"
+  },
+  "python": "3.12.3",
+  "wall_seconds": 1.4
+}
