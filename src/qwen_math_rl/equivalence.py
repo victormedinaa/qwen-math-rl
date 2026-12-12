@@ -5,7 +5,8 @@ seconds, main thread only, and a timeout is logged and returned as a plain
 `False` or `[]`, so a caller cannot tell a timeout from a wrong answer. Here
 each check runs in a persistent spawned worker; if it does not answer within
 `timeout_seconds`, the worker is killed, the check reports `TIMEOUT`, and the
-next check starts a fresh worker.
+next check starts a fresh worker. Start-up (importing SymPy) is waited for
+separately, so it never counts against a check.
 """
 
 import logging
@@ -21,6 +22,8 @@ from math_verify import parse, verify
 
 LOGGER = logging.getLogger(__name__)
 SHUTDOWN: Final = None
+READY: Final = "ready"
+STARTUP_TIMEOUT_SECONDS: Final = 120.0
 
 
 class Equivalence(StrEnum):
@@ -68,7 +71,9 @@ def serve(requests: Connection, replies: Connection) -> None:
 def worker_main() -> None:
     """Entry point of the worker process: `python -m qwen_math_rl.equivalence READ_FD WRITE_FD`."""
     read_fd, write_fd = (int(argument) for argument in sys.argv[1:3])
-    serve(Connection(read_fd, writable=False), Connection(write_fd, readable=False))
+    replies = Connection(write_fd, readable=False)
+    replies.send(READY)
+    serve(Connection(read_fd, writable=False), replies)
 
 
 class MathVerifyWorker:
@@ -132,6 +137,9 @@ class MathVerifyWorker:
         os.close(child_writes)
         self._requests = Connection(parent_writes, readable=False)
         self._replies = Connection(parent_reads, writable=False)
+        if not self._replies.poll(STARTUP_TIMEOUT_SECONDS) or self._replies.recv() != READY:
+            self._kill()
+            raise RuntimeError(f"equivalence worker did not start in {STARTUP_TIMEOUT_SECONDS} s")
         return self._requests, self._replies
 
     def _kill(self) -> None:
