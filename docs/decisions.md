@@ -44,14 +44,12 @@ Choice: a response earns the correctness reward only if it has exactly one close
 
 Consequence: bare, boxed-only and truncated answers score 0 even when the value is right. This is the contract the system prompt states, and the exploit suite labels those cases `incorrect` for that reason. The differences from Math-Verify are pinned by `tests/test_answer_rewards.py::test_documented_differences_from_math_verify`.
 
-## Locale behaviour of the verifier
+## Number convention is a task setting
 
-Context: the locale block measures correct answers written with Spanish conventions. Some strings read differently under English and Spanish conventions (`1.000`, `1,500`).
+Context: the locale block measures correct answers written with Spanish conventions. Some strings read differently under English and Spanish conventions: `1,800` is 1800 in English and 1.8 in Spanish, `1.000` is 1 or 1000. The answer alone cannot settle it.
 
-Options: accept Spanish formats by default; accept them behind a setting; never accept them.
+Options: guess per answer (try one convention, fall back to the other); an English-only verifier with a Spanish variant chosen by name; a convention fixed by the task.
 
-Choice: behind a setting. `PolicyVerifier` takes an ordered tuple of `NumberConvention`s. The shipped default, registered as `policy`, is English only. `policy-es` tries Spanish first and falls back to English. Space-grouped thousands (ASCII, U+00A0, U+202F, U+2009) and `%` are read under both. Under English, `mil` is stripped as a unit word, so `3 mil` reads as 3.
+Choice: the task fixes it. `qwen_math_rl.tasks` maps each dataset to a convention: GSM8K and MATH are English, MGSM-es is Spanish. Every reward is called with a `Reference(gold, locale)`; training takes the locale from `data.source`, the audit from each suite case's `task`, and `verify-answer` from `--task`. The policy verifier reads an answer under that one convention and never falls back. Gold strings are always read as datasets write them (English).
 
-Why English by default: the training prompts and GSM8K golds are English, and `policy-es` reads English thousands commas as decimals (`1,800` as 1.8). That costs 6 of 54 English equivalent-form cases in `results/exploit/table.md`. Both rows are reported in both tables, so neither behaviour is hidden.
-
-Consequence: under the default, Spanish decimal commas and dot-grouped thousands are false negatives, measured in `results/locale/table.md`. A Spanish-language training run should set `reward.correctness: policy-es`.
+Consequence: an English task rejects `1,5` and a Spanish task rejects `0.5` and reads `1,800` as 1.8, by design. The earlier `policy-es` reward, which tried Spanish and then English, is removed because its fallback was a per-answer guess. The locale table keeps a `policy-en-only` column, the English-only verifier shipped before this change, so both versions are reported.

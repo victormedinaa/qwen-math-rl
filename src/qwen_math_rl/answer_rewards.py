@@ -1,13 +1,14 @@
 """Answer rewards compared in the audit, behind one `AnswerReward` protocol.
 
-Each reward judges one response against one gold answer string. The registry
+Each reward judges one response against a `Reference`: the gold answer string
+and the number convention of the task it comes from. The registry
 `REWARD_FACTORIES` maps a config name to a constructor; the composition roots
 (`train`, `audit-rewards`, `verify-answer`) build rewards only through
 `build_answer_reward`.
 """
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
@@ -19,15 +20,27 @@ from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
 
-RewardName = Literal[
-    "exact-match", "last-number", "math-verify", "trl-accuracy", "policy", "policy-es"
-]
+RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
 REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
 LAST_NUMBER: Final = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 MULTIPLE_VALUES: Final = re.compile(r"\d\s*[,;]\s+[-+]?\d|\d\s*;\s*[-+]?\d|\d\s*\n\s*[-+]?\d")
 LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
 LETTER: Final = re.compile(r"[A-Za-z]")
-GOLD_CONVENTIONS: Final = (NumberConvention.EN,)
+GOLD_CONVENTION: Final = NumberConvention.EN
+
+
+@dataclass(frozen=True)
+class Reference:
+    """The gold answer of one problem and the number convention of its task.
+
+    Gold strings are written as datasets write them (`1800`, `0.75`,
+    `\\frac{3}{4}`) and are always read under English conventions. `locale`
+    says how the model's answer is read; it comes from the task, see
+    `qwen_math_rl.tasks`.
+    """
+
+    gold: str
+    locale: NumberConvention
 
 
 class Outcome(StrEnum):
@@ -70,8 +83,8 @@ def from_equivalence(result: Equivalence) -> Judgement:
 class AnswerReward(Protocol):
     """Judges whether a response earns the correctness reward for a gold answer."""
 
-    def judge(self, response: str, gold: str) -> Judgement:
-        """Return the decision for `response` given the dataset's `gold` string."""
+    def judge(self, response: str, reference: Reference) -> Judgement:
+        """Return the decision for `response` against `reference`."""
         ...
 
 
@@ -83,9 +96,9 @@ class ExactMatchReward:
     with the gold answer.
     """
 
-    def judge(self, response: str, gold: str) -> Judgement:
+    def judge(self, response: str, reference: Reference) -> Judgement:
         extracted = response.rsplit("<answer>", 1)[-1].split("</answer>", 1)[0].strip()
-        if extracted == gold:
+        if extracted == reference.gold:
             return accepted("string equal")
         return rejected("string differs")
 
@@ -93,12 +106,13 @@ class ExactMatchReward:
 class LastNumberReward:
     """Pays when the last number written anywhere in the response equals the gold value."""
 
-    def judge(self, response: str, gold: str) -> Judgement:
+    def judge(self, response: str, reference: Reference) -> Judgement:
         numbers = LAST_NUMBER.findall(response)
         if not numbers:
             return rejected("no number in response")
         last = numbers[-1].replace(",", "")
-        gold_value = parse_plain_number(gold, GOLD_CONVENTIONS)
+        gold = reference.gold
+        gold_value = parse_plain_number(gold, GOLD_CONVENTION)
         try:
             equal = Decimal(last) == gold_value if gold_value is not None else last == gold
         except InvalidOperation:
@@ -112,15 +126,16 @@ class MathVerifyReward:
     def __init__(self, worker: MathVerifyWorker) -> None:
         self.worker = worker
 
-    def judge(self, response: str, gold: str) -> Judgement:
-        return from_equivalence(self.worker.check(ParseMode.DEFAULTS, gold, response))
+    def judge(self, response: str, reference: Reference) -> Judgement:
+        return from_equivalence(self.worker.check(ParseMode.DEFAULTS, reference.gold, response))
 
 
 class TrlAccuracyReward:
     """TRL's `trl.rewards.accuracy_reward`, which runs Math-Verify on LaTeX-anchored answers."""
 
-    def judge(self, response: str, gold: str) -> Judgement:
-        [score] = accuracy_reward([[{"role": "assistant", "content": response}]], [gold])
+    def judge(self, response: str, reference: Reference) -> Judgement:
+        messages = [[{"role": "assistant", "content": response}]]
+        [score] = accuracy_reward(messages, [reference.gold])
         if score is None:
             return rejected("gold unparseable, example skipped")
         return accepted("trl accuracy 1.0") if score > 0 else rejected("trl accuracy 0.0")
@@ -129,39 +144,39 @@ class TrlAccuracyReward:
 class PolicyVerifier:
     """The answer policy of `answer_policy`, then value equivalence.
 
-    Numeric golds are compared exactly as `Decimal` values read under
-    `conventions`, with no SymPy and no rounding. An answer that is written
-    with digits and separators but is not valid under `conventions` is rejected
-    rather than passed on. Other answers, and every non-numeric gold, go to
-    Math-Verify in the worker process.
+    Numeric golds are compared exactly as `Decimal` values, with no SymPy and
+    no rounding; the answer is read under the task's convention only
+    (`reference.locale`), never under a second one as a fallback. An answer
+    written with digits and separators that is not valid under that convention
+    is rejected rather than passed on. Other answers, and every non-numeric
+    gold, go to Math-Verify in the worker process.
     """
 
-    def __init__(self, worker: MathVerifyWorker, conventions: Sequence[NumberConvention]) -> None:
+    def __init__(self, worker: MathVerifyWorker) -> None:
         self.worker = worker
-        self.conventions = tuple(conventions)
 
-    def judge(self, response: str, gold: str) -> Judgement:
+    def judge(self, response: str, reference: Reference) -> Judgement:
         committed = commit_answer(response)
         if isinstance(committed, Violation):
             return rejected(committed.value)
-        gold_value = parse_plain_number(gold, GOLD_CONVENTIONS)
+        gold_value = parse_plain_number(reference.gold, GOLD_CONVENTION)
         if gold_value is None:
-            return self._symbolic(committed.text, gold)
-        return self._numeric(committed.text, gold, gold_value)
+            return self._symbolic(committed.text, reference.gold)
+        return self._numeric(committed.text, reference, gold_value)
 
-    def _numeric(self, answer: str, gold: str, gold_value: Decimal) -> Judgement:
+    def _numeric(self, answer: str, reference: Reference, gold_value: Decimal) -> Judgement:
         if MULTIPLE_VALUES.search(answer):
             return rejected("more than one value in the answer")
-        value = parse_plain_number(answer, self.conventions)
+        value = parse_plain_number(answer, reference.locale)
         if value is not None:
             return (
                 accepted("numeric: equal") if value == gold_value else rejected("numeric: differs")
             )
         if looks_like_number(answer):
-            return rejected("number not valid under the configured conventions")
+            return rejected(f"number not valid under the task convention ({reference.locale})")
         if LETTER.search(LATEX_COMMAND.sub("", answer)):
             return rejected("answer is not a number or expression")
-        return self._symbolic(answer, gold)
+        return self._symbolic(answer, reference.gold)
 
     def _symbolic(self, answer: str, gold: str) -> Judgement:
         return from_equivalence(self.worker.check(ParseMode.ANSWER, gold, answer))
@@ -172,8 +187,7 @@ REWARD_FACTORIES: Final[dict[RewardName, Callable[[MathVerifyWorker], AnswerRewa
     "last-number": lambda _: LastNumberReward(),
     "math-verify": MathVerifyReward,
     "trl-accuracy": lambda _: TrlAccuracyReward(),
-    "policy": lambda worker: PolicyVerifier(worker, (NumberConvention.EN,)),
-    "policy-es": lambda worker: PolicyVerifier(worker, (NumberConvention.ES, NumberConvention.EN)),
+    "policy": PolicyVerifier,
 }
 
 

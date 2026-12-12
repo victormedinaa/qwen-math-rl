@@ -105,7 +105,7 @@ def run(config: RunConfig) -> None:
         trainer = GRPOTrainer(
             model=build_model(config, tokenizer),
             processing_class=tokenizer,
-            reward_funcs=[correctness_reward(answer_reward), format_reward],
+            reward_funcs=[correctness_reward(answer_reward, config.data.locale), format_reward],
             args=build_training_args(config),
             train_dataset=dataset,
         )

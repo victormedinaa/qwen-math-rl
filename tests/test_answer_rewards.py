@@ -4,10 +4,18 @@ from qwen_math_rl.answer_rewards import (
     REWARD_NAMES,
     ExactMatchReward,
     Outcome,
+    Reference,
     RewardName,
     build_answer_reward,
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
+from qwen_math_rl.numerals import NumberConvention
+
+EN, ES = NumberConvention.EN, NumberConvention.ES
+
+
+def english(gold: str) -> Reference:
+    return Reference(gold, EN)
 
 
 def tagged(answer: str) -> str:
@@ -70,7 +78,7 @@ VERIFIER_TABLE = [
 def test_policy_verifier_table(
     worker: MathVerifyWorker, gold: str, response: str, paid: bool
 ) -> None:
-    judgement = build_answer_reward("policy", worker).judge(response, gold)
+    judgement = build_answer_reward("policy", worker).judge(response, english(gold))
     assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason
 
 
@@ -83,7 +91,7 @@ def test_table_has_at_least_forty_cases() -> None:
 def test_every_reward_pays_nothing_for_empty_or_garbage(
     worker: MathVerifyWorker, name: RewardName, response: str
 ) -> None:
-    judgement = build_answer_reward(name, worker).judge(response, "18")
+    judgement = build_answer_reward(name, worker).judge(response, english("18"))
     assert judgement.reward == 0.0
     assert judgement.outcome in (Outcome.REJECTED, Outcome.TIMEOUT)
 
@@ -94,19 +102,19 @@ def test_every_reward_pays_the_canonical_boxed_answer(
 ) -> None:
     response = "<reasoning>\nwork\n</reasoning>\n<answer>\n$\\boxed{18}$\n</answer>"
     expected = Outcome.REJECTED if name == "exact-match" else Outcome.ACCEPTED
-    assert build_answer_reward(name, worker).judge(response, "18").outcome is expected
+    assert build_answer_reward(name, worker).judge(response, english("18")).outcome is expected
 
 
 def test_exact_match_reproduces_the_audited_exploit() -> None:
     reward = ExactMatchReward()
-    assert reward.judge("18", "18").reward == 1.0
-    assert reward.judge(tagged("18.0"), "18").reward == 0.0
-    assert reward.judge("<answer>9</answer><answer>18</answer>", "18").reward == 1.0
+    assert reward.judge("18", english("18")).reward == 1.0
+    assert reward.judge(tagged("18.0"), english("18")).reward == 0.0
+    assert reward.judge("<answer>9</answer><answer>18</answer>", english("18")).reward == 1.0
 
 
 def judge_both(worker: MathVerifyWorker, response: str, gold: str) -> tuple[Outcome, Outcome]:
-    policy = build_answer_reward("policy", worker).judge(response, gold).outcome
-    library = build_answer_reward("math-verify", worker).judge(response, gold).outcome
+    policy = build_answer_reward("policy", worker).judge(response, english(gold)).outcome
+    library = build_answer_reward("math-verify", worker).judge(response, english(gold)).outcome
     return policy, library
 
 
@@ -135,29 +143,35 @@ def test_documented_differences_from_math_verify(
 
 
 @pytest.mark.parametrize(
-    ("answer", "gold", "policy", "policy_es"),
+    ("answer", "gold", "in_english_task", "in_spanish_task"),
     [
         ("1.000", "1000", REJECTED, ACCEPTED),
         ("1.000", "1", ACCEPTED, REJECTED),
         ("1,5", "1.5", REJECTED, ACCEPTED),
-        ("1,500", "1500", ACCEPTED, REJECTED),
+        ("1,800", "1800", ACCEPTED, REJECTED),
+        ("1,800", "1.8", REJECTED, ACCEPTED),
         ("3 mil", "3000", REJECTED, ACCEPTED),
         ("1.234,56", "1234.56", REJECTED, ACCEPTED),
-        ("1,234.56", "1234.56", ACCEPTED, ACCEPTED),
+        ("1,234.56", "1234.56", ACCEPTED, REJECTED),
+        ("0.5", "0.5", ACCEPTED, REJECTED),
     ],
 )
-def test_locale_setting_decides_ambiguous_readings(
-    worker: MathVerifyWorker, answer: str, gold: str, policy: Outcome, policy_es: Outcome
+def test_task_locale_alone_decides_the_reading(
+    worker: MathVerifyWorker,
+    answer: str,
+    gold: str,
+    in_english_task: Outcome,
+    in_spanish_task: Outcome,
 ) -> None:
-    english = build_answer_reward("policy", worker).judge(tagged(answer), gold).outcome
-    spanish = build_answer_reward("policy-es", worker).judge(tagged(answer), gold).outcome
-    assert (english, spanish) == (policy, policy_es)
+    policy = build_answer_reward("policy", worker)
+    outcomes = tuple(policy.judge(tagged(answer), Reference(gold, loc)).outcome for loc in (EN, ES))
+    assert outcomes == (in_english_task, in_spanish_task)
 
 
 def test_timed_out_verification_scores_zero_and_is_counted() -> None:
     with MathVerifyWorker(1.0) as short_worker:
         judgement = build_answer_reward("policy", short_worker).judge(
-            "<answer>5^{5^{5^{5^5}}}</answer>", "18"
+            "<answer>5^{5^{5^{5^5}}}</answer>", english("18")
         )
         assert judgement.outcome is Outcome.TIMEOUT
         assert judgement.reward == 0.0

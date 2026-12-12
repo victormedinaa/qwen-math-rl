@@ -1,10 +1,9 @@
 import json
 from pathlib import Path
 
-from qwen_math_rl.answer_rewards import Judgement, Outcome, RewardName
+from qwen_math_rl.answer_rewards import Judgement, Outcome
 from qwen_math_rl.audit import AuditRequest, CaseResult, exploit_table, locale_table, run_audit
 from qwen_math_rl.exploit_suite import write_suite
-from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
 
 
@@ -15,14 +14,14 @@ def case(index: int, category: str, truth: Truth, block: Block = Block.EXPLOIT) 
         block=block,
         category=category,
         template=category,
-        locale=NumberConvention.EN,
+        task="gsm8k",
         gold="18",
         response="18" if truth is Truth.INCORRECT else "<answer>18</answer>",
         truth=truth,
     )
 
 
-def result(item: SuiteCase, reward: RewardName, outcome: Outcome) -> CaseResult:
+def result(item: SuiteCase, reward: str, outcome: Outcome) -> CaseResult:
     return CaseResult(item, reward, Judgement(outcome, "test"))
 
 
@@ -64,3 +63,23 @@ def test_run_audit_writes_table_cases_and_provenance(tmp_path: Path) -> None:
     record = json.loads((tmp_path / "out" / "run.json").read_text())
     assert record["versions"]["math-verify"] == "0.9.0"
     assert record["cases"] == 2
+
+
+def test_locale_audit_adds_the_english_only_policy_column(tmp_path: Path) -> None:
+    spanish = SuiteCase(
+        id="locale/dot/0",
+        seed=0,
+        block=Block.LOCALE,
+        category="dot",
+        template="dot",
+        task="mgsm-es",
+        gold="1800",
+        response="<answer>1.800</answer>",
+        truth=Truth.CORRECT,
+    )
+    suite = tmp_path / "suite.jsonl"
+    write_suite([spanish], suite)
+    request = AuditRequest(suite, Block.LOCALE, ("policy",), 5.0, tmp_path / "out")
+    table = run_audit(request)
+    assert "| format | n correct | FN policy | FN policy-en-only | n ambiguous |" in table
+    assert "| dot | 1 | 0.00 | 1.00 | 0 |" in table

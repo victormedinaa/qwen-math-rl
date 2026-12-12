@@ -4,12 +4,11 @@ English writes `1,234.5` (comma groups thousands, point marks decimals). Spanish
 as written in Spain writes `1.234,5`, and the word `mil` multiplies by 1000.
 Both accept groups separated by an ASCII space, a no-break space (U+00A0), a
 narrow no-break space (U+202F) or a thin space (U+2009). Some strings are valid
-under both conventions with different values (`1.000`, `1,500`); the order of
-the conventions passed to `parse_plain_number` decides which reading wins.
+under both conventions with different values (`1.000`, `1,500`), so a string is
+always read under exactly one convention, chosen by the caller from the task.
 """
 
 import re
-from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from typing import Final
@@ -96,27 +95,23 @@ def read_with_convention(text: str, convention: NumberConvention) -> Decimal | N
     return read_number(without_units, convention)
 
 
-def parse_plain_number(text: str, conventions: Sequence[NumberConvention]) -> Decimal | None:
+def parse_plain_number(text: str, convention: NumberConvention) -> Decimal | None:
     """Return the value of a plain written number, or None.
 
     Parameters
     ----------
     text
         An answer such as `1,800`, `$18.00`, `15 %`, `x = 3`, `2,5 mil` or `18 apples`.
-    conventions
-        Tried in order; the first that reads the whole string decides the value.
+    convention
+        The only convention the text is read under. There is no fallback:
+        `1,800` is 1800 under English and 1.8 under Spanish.
 
     Returns
     -------
     Decimal or None
-        None when no convention reads the text as exactly one number.
+        None when the text is not exactly one number under `convention`.
     """
-    cleaned = strip_decorations(normalise_number_text(text))
-    for convention in conventions:
-        value = read_with_convention(cleaned, convention)
-        if value is not None:
-            return value
-    return None
+    return read_with_convention(strip_decorations(normalise_number_text(text)), convention)
 
 
 def looks_like_number(text: str) -> bool:

@@ -4,6 +4,11 @@ An error is a paid `INCORRECT` case (false positive) or an unpaid `CORRECT`
 case (false negative). A timeout pays nothing, so it counts as a rejection and
 is also reported in its own column. `AMBIGUOUS` cases are never errors; the
 locale table reports how often each reward paid them.
+
+Every reward reads an answer under the convention of the case's task. The
+locale table adds one column, `policy-en-only`, that scores the policy with
+English conventions whatever the task: the shipped behaviour before the
+convention became a task setting, kept so both versions are reported.
 """
 
 import argparse
@@ -22,15 +27,18 @@ from qwen_math_rl.answer_rewards import (
     AnswerReward,
     Judgement,
     Outcome,
+    Reference,
     RewardName,
     build_answer_reward,
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
+from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
 from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
 
 LOGGER = logging.getLogger(__name__)
+ENGLISH_ONLY_COLUMN: Final = "policy-en-only"
 DEFAULT_TIMEOUT_SECONDS: Final = 5.0
 RESULTS_ROOT: Final = Path("results")
 MATH_VERIFY_EXTRA: Final = "antlr4-13-2"
@@ -48,7 +56,7 @@ class CaseResult:
     """One reward's judgement on one suite case."""
 
     case: SuiteCase
-    reward: RewardName
+    reward: str
     judgement: Judgement
 
     @property
@@ -62,14 +70,23 @@ class CaseResult:
         return self.paid != (self.case.truth is Truth.CORRECT)
 
 
-def score_cases(
-    cases: Sequence[SuiteCase], rewards: Mapping[RewardName, AnswerReward]
-) -> list[CaseResult]:
-    """Judge every case with every reward, case-major so progress is visible per case."""
+Scorer = Callable[[SuiteCase], Judgement]
+
+
+def under_task_locale(reward: AnswerReward) -> Scorer:
+    """Score a case with the number convention of its task."""
+    return lambda case: reward.judge(case.response, case.reference)
+
+
+def under_english(reward: AnswerReward) -> Scorer:
+    """Score a case with English conventions whatever its task."""
+    return lambda case: reward.judge(case.response, Reference(case.gold, NumberConvention.EN))
+
+
+def score_cases(cases: Sequence[SuiteCase], scorers: Mapping[str, Scorer]) -> list[CaseResult]:
+    """Judge every case with every scorer, case-major so progress is visible per case."""
     return [
-        CaseResult(case, name, reward.judge(case.response, case.gold))
-        for case in cases
-        for name, reward in rewards.items()
+        CaseResult(case, name, score(case)) for case in cases for name, score in scorers.items()
     ]
 
 
@@ -85,7 +102,7 @@ def share(results: Sequence[CaseResult], counted: Callable[[CaseResult], bool]) 
 
 
 def select(
-    results: Sequence[CaseResult], reward: RewardName, category: str | None = None
+    results: Sequence[CaseResult], reward: str, category: str | None = None
 ) -> list[CaseResult]:
     return [
         result
@@ -103,7 +120,7 @@ def markdown_table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     return "\n".join("| " + " | ".join(line) + " |" for line in lines) + "\n"
 
 
-def exploit_table(results: Sequence[CaseResult], rewards: Sequence[RewardName]) -> str:
+def exploit_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
     """Rewards as rows, categories as columns; cells are error rates (FP or FN by truth)."""
     cases = ordered_unique([result.case.id for result in results])
     by_id = {result.case.id: result.case for result in results}
@@ -131,7 +148,7 @@ def exploit_table(results: Sequence[CaseResult], rewards: Sequence[RewardName]) 
     return markdown_table(header, rows)
 
 
-def locale_table(results: Sequence[CaseResult], rewards: Sequence[RewardName]) -> str:
+def locale_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
     """Formats as rows; false-negative rate per reward, then share of ambiguous cases paid."""
     categories = ordered_unique([result.case.category for result in results])
     first = rewards[0]
@@ -178,7 +195,7 @@ def locale_table(results: Sequence[CaseResult], rewards: Sequence[RewardName]) -
     )
 
 
-TABLES: Final[dict[Block, Callable[[Sequence[CaseResult], Sequence[RewardName]], str]]] = {
+TABLES: Final[dict[Block, Callable[[Sequence[CaseResult], Sequence[str]], str]]] = {
     Block.EXPLOIT: exploit_table,
     Block.LOCALE: locale_table,
 }
@@ -217,17 +234,19 @@ def run_record(
     request: AuditRequest, results: Sequence[CaseResult], seconds: float
 ) -> dict[str, object]:
     cases = ordered_unique([r.case.id for r in results])
+    columns = ordered_unique([r.reward for r in results])
     return {
         "suite": str(request.suite),
         "suite_sha256": hashlib.sha256(request.suite.read_bytes()).hexdigest(),
         "suite_seeds": sorted({r.case.seed for r in results}),
         "block": request.block.value,
         "cases": len(cases),
-        "rewards": list(request.rewards),
+        "rewards": columns,
+        "locale_source": "task of each case; policy-en-only reads English",
         "timeout_seconds": request.timeout_seconds,
         "timeouts": {
             name: sum(r.judgement.outcome is Outcome.TIMEOUT for r in select(results, name))
-            for name in request.rewards
+            for name in columns
         },
         "math_verify_extra": MATH_VERIFY_EXTRA,
         "git_sha": git_sha(),
@@ -238,6 +257,17 @@ def run_record(
     }
 
 
+def build_scorers(request: AuditRequest, worker: MathVerifyWorker) -> dict[str, Scorer]:
+    """One scorer per requested reward, plus `policy-en-only` in the locale block."""
+    rewards = {name: build_answer_reward(name, worker) for name in request.rewards}
+    scorers: dict[str, Scorer] = {
+        name: under_task_locale(reward) for name, reward in rewards.items()
+    }
+    if request.block is Block.LOCALE and "policy" in rewards:
+        scorers[ENGLISH_ONLY_COLUMN] = under_english(rewards["policy"])
+    return scorers
+
+
 def run_audit(request: AuditRequest) -> str:
     """Score the requested block, write table.md, per_case.jsonl and run.json, return the table."""
     cases = [case for case in load_suite(request.suite) if case.block is request.block]
@@ -245,10 +275,9 @@ def run_audit(request: AuditRequest) -> str:
         raise ValueError(f"no {request.block} cases in {request.suite}")
     started = time.perf_counter()
     with MathVerifyWorker(request.timeout_seconds) as worker:
-        rewards = {name: build_answer_reward(name, worker) for name in request.rewards}
-        results = score_cases(cases, rewards)
+        results = score_cases(cases, build_scorers(request, worker))
     elapsed = time.perf_counter() - started
-    table = TABLES[request.block](results, request.rewards)
+    table = TABLES[request.block](results, ordered_unique([r.reward for r in results]))
     record = run_record(request, results, elapsed)
     request.out_dir.mkdir(parents=True, exist_ok=True)
     (request.out_dir / "table.md").write_text(table, encoding="utf-8")
