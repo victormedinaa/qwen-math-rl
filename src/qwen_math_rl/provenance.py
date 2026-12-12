@@ -16,11 +16,18 @@ def git_sha() -> str:
     return out.stdout.strip()
 
 
-def working_tree_clean() -> bool:
-    """True when `git status --porcelain` reports no changes; False outside a checkout."""
+def tracked_files_clean() -> bool:
+    """True when no tracked file differs from HEAD; False outside a checkout.
+
+    Untracked files are ignored, so previous outputs lying in `results/` do not
+    mark a run as dirty.
+    """
     try:
         out = subprocess.run(
-            ["git", "status", "--porcelain"], capture_output=True, text=True, check=True
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            capture_output=True,
+            text=True,
+            check=True,
         )
     except (subprocess.CalledProcessError, FileNotFoundError):
         return False
