@@ -39,6 +39,7 @@ from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
 
 LOGGER = logging.getLogger(__name__)
 ENGLISH_ONLY_COLUMN: Final = "policy-en-only"
+ERROR_KINDS: Final = {frozenset({Truth.CORRECT}): "FN", frozenset({Truth.INCORRECT}): "FP"}
 DEFAULT_TIMEOUT_SECONDS: Final = 5.0
 RESULTS_ROOT: Final = Path("results")
 MATH_VERIFY_EXTRA: Final = "antlr4-13-2"
@@ -128,7 +129,7 @@ def exploit_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
     labels = []
     for category in categories:
         members = [by_id[i] for i in cases if by_id[i].category == category]
-        kind = "FN" if members[0].truth is Truth.CORRECT else "FP"
+        kind = ERROR_KINDS.get(frozenset(member.truth for member in members), "errors")
         labels.append(f"{category} {kind} (n={len(members)})")
     header = ["reward", *labels, "all FP", "all FN", "timeouts"]
     rows = []
