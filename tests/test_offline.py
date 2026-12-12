@@ -1,6 +1,8 @@
+import os
 import socket
 from pathlib import Path
 
+import huggingface_hub.constants
 import pytest
 
 from qwen_math_rl.config import load_config
@@ -15,7 +17,6 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*args: object, **kwargs: object) -> None:
         raise AssertionError("network access attempted")
 
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(socket.socket, "connect", refuse)
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
 
@@ -37,3 +38,8 @@ def test_tiny_tokenizer_round_trips_and_applies_chat_template() -> None:
     )
     assert prompt == f"user: {text}\nassistant: "
     assert tokenizer.padding_side == "left"
+
+
+def test_hub_is_offline_for_the_whole_session() -> None:
+    assert os.environ["HF_HUB_OFFLINE"] == "1"
+    assert huggingface_hub.constants.is_offline_mode()
