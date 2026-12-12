@@ -1,10 +1,11 @@
-"""What counts as a committed final answer.
+"""The answer contract, which gives the format score of a response.
 
-A response commits to an answer when it contains exactly one closed
-`<answer>...</answer>` block, nothing but whitespace follows it, and the block
-states one candidate value (see `answer_candidates`; hedge words are ignored).
-A single `\\boxed{...}` inside the block is unwrapped. Anything else is a
-`Violation`, and the reward is zero whatever the value.
+A response complies when it contains exactly one closed `<answer>...</answer>`
+block, nothing but whitespace follows it, and the block states one candidate
+value (see `answer_candidates`; hedge words are ignored). A single
+`\\boxed{...}` inside the block is unwrapped. Anything else is a `Violation`.
+The contract says nothing about whether the value is right; that is the
+correctness score, see `lenient_answer` and `answer_rewards`.
 """
 
 import re
@@ -21,7 +22,7 @@ ANSWER_PHRASE: Final = re.compile(r"^(?:the\s+)?(?:final\s+)?answer(?:\s+is)?\s*
 
 
 class Violation(StrEnum):
-    """Why a response does not commit to a single final answer."""
+    """Why a response breaks the answer contract."""
 
     EMPTY = "empty response"
     NO_ANSWER_BLOCK = "no <answer> block"
@@ -97,7 +98,7 @@ def unwrap_answer(content: str, shape: AnswerShape) -> str | Violation:
 
 
 def commit_answer(response: str, shape: AnswerShape) -> Committed | Violation:
-    """Apply the answer policy to a full model response.
+    """Apply the answer contract to a full model response.
 
     Parameters
     ----------

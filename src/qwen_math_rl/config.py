@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from qwen_math_rl.answer_rewards import RewardName
 from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.rewards import Payout
 from qwen_math_rl.tasks import task_locale
 
 
@@ -32,6 +33,7 @@ class DataConfig(Frozen):
 
 class RewardConfig(Frozen):
     correctness: RewardName = "policy"
+    payout: Payout = "value-and-format"
     timeout_seconds: float = Field(default=5.0, gt=0)
     correctness_weight: float = Field(default=2.0, ge=0)
     format_weight: float = Field(default=0.5, ge=0)

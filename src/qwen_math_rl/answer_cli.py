@@ -1,12 +1,22 @@
-"""CLI `verify-answer`: judge one response with every reward and print the reasons."""
+"""CLI `verify-answer`: print the format score and every reward's correctness score."""
 
 import argparse
 import sys
 
+from qwen_math_rl.answer_candidates import answer_shape
+from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.answer_rewards import REWARD_NAMES, Reference, build_answer_reward
 from qwen_math_rl.audit import DEFAULT_TIMEOUT_SECONDS
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.tasks import TASK_LOCALES, task_locale
+
+
+def format_line(response: str, gold: str) -> str:
+    """One output line with the format score and the contract rule broken, if any."""
+    contract = commit_answer(response, answer_shape(gold))
+    if isinstance(contract, Violation):
+        return f"{'format':<13} {'violated':<9} {contract.value}\n"
+    return f"{'format':<13} {'compliant':<9} answer contract kept\n"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -31,6 +41,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     reference = Reference(args.gold, task_locale(args.task))
+    sys.stdout.write(format_line(args.response, args.gold))
     with MathVerifyWorker(args.timeout) as worker:
         for name in args.rewards:
             judgement = build_answer_reward(name, worker).judge(args.response, reference)

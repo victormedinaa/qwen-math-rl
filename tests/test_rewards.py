@@ -5,9 +5,16 @@ import pytest
 from qwen_math_rl.answer_rewards import ExactMatchReward, build_answer_reward
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.numerals import NumberConvention
-from qwen_math_rl.rewards import correctness_reward, format_reward
+from qwen_math_rl.rewards import (
+    PAYOUTS,
+    format_reward,
+    value_and_format_reward,
+    value_only_reward,
+)
 
 WELL_FORMED = "<reasoning>\n9 + 9\n</reasoning>\n<answer>\n{}\n</answer>"
+EN = NumberConvention.EN
+RewardFunction = Callable[..., list[float | None]]
 
 
 def as_completions(*texts: str) -> list[list[dict[str, str]]]:
@@ -15,40 +22,57 @@ def as_completions(*texts: str) -> list[list[dict[str, str]]]:
 
 
 @pytest.fixture
-def policy_reward(worker: MathVerifyWorker) -> Callable[..., list[float | None]]:
-    return correctness_reward(build_answer_reward("policy", worker), NumberConvention.EN)
+def gated(worker: MathVerifyWorker) -> RewardFunction:
+    return value_and_format_reward(build_answer_reward("policy", worker), EN)
 
 
-def test_correctness_is_aligned_with_the_batch(
-    policy_reward: Callable[..., list[float | None]],
-) -> None:
+def test_correctness_is_aligned_with_the_batch(gated: RewardFunction) -> None:
     completions = as_completions(WELL_FORMED.format("1"), WELL_FORMED.format("2"), "2")
-    assert policy_reward(completions, answer=["1", "3", "2"]) == [1.0, 0.0, 0.0]
+    assert gated(completions, answer=["1", "3", "2"]) == [1.0, 0.0, 0.0]
+
+
+@pytest.mark.parametrize(
+    "response",
+    ["18", "\\boxed{18}", "<answer>\n18", WELL_FORMED.format("18") + "\nor 19"],
+)
+def test_right_value_outside_the_contract_pays_only_without_the_gate(
+    worker: MathVerifyWorker, gated: RewardFunction, response: str
+) -> None:
+    value = value_only_reward(build_answer_reward("policy", worker), EN)
+    completions = as_completions(response)
+    assert value(completions, answer=["18"]) == [1.0]
+    assert gated(completions, answer=["18"]) == [0.0]
+    assert format_reward(completions, answer=["18"]) == [0.0]
 
 
 def test_naive_reward_pays_the_bare_number() -> None:
-    naive = correctness_reward(ExactMatchReward(), NumberConvention.EN)
-    assert naive(as_completions("18", WELL_FORMED.format("18.0")), answer=["18", "18"]) == [
-        1.0,
-        0.0,
-    ]
+    naive = value_only_reward(ExactMatchReward(), EN)
+    completions = as_completions("18", WELL_FORMED.format("18.0"))
+    assert naive(completions, answer=["18", "18"]) == [1.0, 0.0]
+
+
+def test_payouts_registry_names_both_rules() -> None:
+    assert set(PAYOUTS) == {"value-and-format", "value-only"}
 
 
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
         (WELL_FORMED.format("18"), 1.0),
+        ("<answer>18</answer>", 1.0),
+        (WELL_FORMED.format("probably 18"), 1.0),
         ("<answer>18</answer><reasoning>x</reasoning>", 0.0),
         ("<reasoning>x</reasoning><answer>1</answer><answer>2</answer>", 0.0),
         ("<reasoning>x</reasoning><answer>1", 0.0),
+        (WELL_FORMED.format("17 or 18"), 0.0),
         ("", 0.0),
     ],
 )
-def test_format_requires_reasoning_then_one_answer(text: str, expected: float) -> None:
-    assert format_reward(as_completions(text)) == [expected]
+def test_format_reward_is_the_answer_contract(text: str, expected: float) -> None:
+    assert format_reward(as_completions(text), answer=["18"]) == [expected]
 
 
 def test_correctness_reads_answers_under_the_task_locale(worker: MathVerifyWorker) -> None:
-    spanish = correctness_reward(build_answer_reward("policy", worker), NumberConvention.ES)
+    spanish = value_and_format_reward(build_answer_reward("policy", worker), NumberConvention.ES)
     completions = as_completions(WELL_FORMED.format("1,800"), WELL_FORMED.format("1.800"))
     assert spanish(completions, answer=["1800", "1800"]) == [0.0, 1.0]

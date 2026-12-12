@@ -36,13 +36,19 @@ Choice: pin `math-verify[antlr4-13-2]==0.9.0`. Run every check in a persistent w
 
 Consequence: one extra process per run and about a second of start-up the first time a symbolic check is needed. A plain-number answer to a numeric gold never reaches the worker.
 
-## Answer policy
+## Two scores: correctness and format
 
-Context: the original reward paid a bare `18` and the last of several `<answer>` blocks.
+Context: the original reward paid a bare `18` and the last of several `<answer>` blocks. The first version of the policy answered both problems with one bit, so a bare `18` was labelled `incorrect` although its value is right, and the audit could not tell a wrong value from a broken format.
 
-Choice: a response earns the correctness reward only if it has exactly one closed `<answer>` block, nothing after it, one candidate value inside (at most one `\boxed{}`), and that answer equals the gold. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the configured conventions is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
+Options: one combined score; two scores reported apart and combined only for training.
 
-Consequence: bare, boxed-only and truncated answers score 0 even when the value is right. This is the contract the system prompt states, and the exploit suite labels those cases `incorrect` for that reason. The differences from Math-Verify are pinned by `tests/test_answer_rewards.py::test_documented_differences_from_math_verify`.
+Choice: two scores everywhere.
+- Correctness: is the stated value right? The answer is read leniently (`lenient_answer`): from every `<answer>` block, closed or cut off, else every `\boxed{}`, else the whole response when it is nothing but an answer. Reasoning text is never mined for a number. More than one candidate value is wrong. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the task's convention is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
+- Format: the answer contract (`answer_policy`): exactly one closed `<answer>` block, nothing after it, a non-empty answer with at most one `\boxed{}` and one candidate value.
+- Training (`rewards`): with `reward.payout: value-and-format`, the default, the correctness term pays `correctness_weight` only when both scores hold; the format term pays `format_weight` for the contract alone. `value-only` pays the correctness score alone and is used by the naive run. The format term replaces the earlier regex that also required a `<reasoning>` block.
+- Evaluation and audit report the two scores separately; every suite case carries a value label and a format label.
+
+Consequence: bare, boxed-only and truncated answers with the right value are labelled correct value, violated format. They earn nothing under the shipped training reward and count as correct in an accuracy number. The differences from Math-Verify's correctness are pinned by `tests/test_answer_rewards.py::test_documented_differences_from_math_verify`.
 
 ## Number convention is a task setting
 
