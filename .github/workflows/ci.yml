@@ -2,6 +2,8 @@ name: ci
 on:
   push:
   pull_request:
+env:
+  HF_HUB_OFFLINE: "1"
 jobs:
   check:
     runs-on: ubuntu-latest
