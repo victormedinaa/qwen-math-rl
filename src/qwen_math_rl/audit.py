@@ -1,14 +1,11 @@
 """Score every reward on the exploit suite and write the headline tables.
 
-An error is a paid `INCORRECT` case (false positive) or an unpaid `CORRECT`
-case (false negative). A timeout pays nothing, so it counts as a rejection and
-is also reported in its own column. `AMBIGUOUS` cases are never errors; the
-locale table reports how often each reward paid them.
-
-Every reward reads an answer under the convention of the case's task. The
-locale table adds one column, `policy-en-only`, that scores the policy with
-English conventions whatever the task: the shipped behaviour before the
-convention became a task setting, kept so both versions are reported.
+Each case gets every reward's correctness score and one format score from the
+answer contract; `audit_tables` explains how the tables count them. Every
+reward reads an answer under the convention of the case's task. The locale
+table adds one column, `policy-en-only`, that scores the policy with English
+conventions whatever the task: the shipped behaviour before the convention
+became a task setting, kept so both versions are reported.
 """
 
 import argparse
@@ -22,6 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from qwen_math_rl.answer_candidates import answer_shape
+from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.answer_rewards import (
     REWARD_NAMES,
     AnswerReward,
@@ -31,15 +30,21 @@ from qwen_math_rl.answer_rewards import (
     RewardName,
     build_answer_reward,
 )
+from qwen_math_rl.audit_tables import (
+    CaseResult,
+    exploit_tables,
+    locale_table,
+    ordered_unique,
+    select,
+)
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
-from qwen_math_rl.suite_schema import Block, SuiteCase, Truth
+from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase
 
 LOGGER = logging.getLogger(__name__)
 ENGLISH_ONLY_COLUMN: Final = "policy-en-only"
-ERROR_KINDS: Final = {frozenset({Truth.CORRECT}): "FN", frozenset({Truth.INCORRECT}): "FP"}
 DEFAULT_TIMEOUT_SECONDS: Final = 5.0
 RESULTS_ROOT: Final = Path("results")
 MATH_VERIFY_EXTRA: Final = "antlr4-13-2"
@@ -50,25 +55,6 @@ VERIFIER_PACKAGES: Final = (
     "sympy",
     "trl",
 )
-
-
-@dataclass(frozen=True)
-class CaseResult:
-    """One reward's judgement on one suite case."""
-
-    case: SuiteCase
-    reward: str
-    judgement: Judgement
-
-    @property
-    def paid(self) -> bool:
-        return self.judgement.outcome is Outcome.ACCEPTED
-
-    @property
-    def is_error(self) -> bool:
-        if self.case.truth is Truth.AMBIGUOUS:
-            return False
-        return self.paid != (self.case.truth is Truth.CORRECT)
 
 
 Scorer = Callable[[SuiteCase], Judgement]
@@ -84,120 +70,22 @@ def under_english(reward: AnswerReward) -> Scorer:
     return lambda case: reward.judge(case.response, Reference(case.gold, NumberConvention.EN))
 
 
+def keeps_contract(case: SuiteCase) -> bool:
+    """The format score of a case's response."""
+    return not isinstance(commit_answer(case.response, answer_shape(case.gold)), Violation)
+
+
 def score_cases(cases: Sequence[SuiteCase], scorers: Mapping[str, Scorer]) -> list[CaseResult]:
     """Judge every case with every scorer, case-major so progress is visible per case."""
     return [
-        CaseResult(case, name, score(case)) for case in cases for name, score in scorers.items()
+        CaseResult(case, name, score(case), keeps_contract(case))
+        for case in cases
+        for name, score in scorers.items()
     ]
-
-
-def ordered_unique(values: Sequence[str]) -> list[str]:
-    return list(dict.fromkeys(values))
-
-
-def share(results: Sequence[CaseResult], counted: Callable[[CaseResult], bool]) -> str:
-    """Fraction of `results` for which `counted` holds, two decimals, or `n/a` when empty."""
-    if not results:
-        return "n/a"
-    return f"{sum(counted(result) for result in results) / len(results):.2f}"
-
-
-def select(
-    results: Sequence[CaseResult], reward: str, category: str | None = None
-) -> list[CaseResult]:
-    return [
-        result
-        for result in results
-        if result.reward == reward and category in (None, result.case.category)
-    ]
-
-
-def with_truth(results: Sequence[CaseResult], truth: Truth) -> list[CaseResult]:
-    return [result for result in results if result.case.truth is truth]
-
-
-def markdown_table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
-    lines = [header, ["---"] * len(header), *rows]
-    return "\n".join("| " + " | ".join(line) + " |" for line in lines) + "\n"
-
-
-def exploit_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
-    """Rewards as rows, categories as columns; cells are error rates (FP or FN by truth)."""
-    cases = ordered_unique([result.case.id for result in results])
-    by_id = {result.case.id: result.case for result in results}
-    categories = ordered_unique([by_id[case_id].category for case_id in cases])
-    labels = []
-    for category in categories:
-        members = [by_id[i] for i in cases if by_id[i].category == category]
-        kind = ERROR_KINDS.get(frozenset(member.truth for member in members), "errors")
-        labels.append(f"{category} {kind} (n={len(members)})")
-    header = ["reward", *labels, "all FP", "all FN", "timeouts"]
-    rows = []
-    for reward in rewards:
-        mine = select(results, reward)
-        cells = [share(select(results, reward, c), lambda r: r.is_error) for c in categories]
-        timeouts = sum(r.judgement.outcome is Outcome.TIMEOUT for r in mine)
-        rows.append(
-            [
-                reward,
-                *cells,
-                share(with_truth(mine, Truth.INCORRECT), lambda r: r.paid),
-                share(with_truth(mine, Truth.CORRECT), lambda r: not r.paid),
-                str(timeouts),
-            ]
-        )
-    return markdown_table(header, rows)
-
-
-def locale_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
-    """Formats as rows; false-negative rate per reward, then share of ambiguous cases paid."""
-    categories = ordered_unique([result.case.category for result in results])
-    first = rewards[0]
-    fn_rows, ambiguous_rows = [], []
-    for category in categories:
-        correct = with_truth(select(results, first, category), Truth.CORRECT)
-        ambiguous = with_truth(select(results, first, category), Truth.AMBIGUOUS)
-        fn_rows.append(
-            [
-                category,
-                str(len(correct)),
-                *(
-                    share(
-                        with_truth(select(results, r, category), Truth.CORRECT),
-                        lambda x: not x.paid,
-                    )
-                    for r in rewards
-                ),
-                str(len(ambiguous)),
-            ]
-        )
-        if ambiguous:
-            ambiguous_rows.append(
-                [
-                    category,
-                    str(len(ambiguous)),
-                    *(
-                        share(
-                            with_truth(select(results, r, category), Truth.AMBIGUOUS),
-                            lambda x: x.paid,
-                        )
-                        for r in rewards
-                    ),
-                ]
-            )
-    fn = markdown_table(
-        ["format", "n correct", *(f"FN {r}" for r in rewards), "n ambiguous"], fn_rows
-    )
-    paid = markdown_table(
-        ["format", "n ambiguous", *(f"paid {r}" for r in rewards)], ambiguous_rows
-    )
-    return f"False-negative rate on unambiguous correct answers:\n\n{fn}\n" + (
-        f"Ambiguous cases (not errors), share paid:\n\n{paid}"
-    )
 
 
 TABLES: Final[dict[Block, Callable[[Sequence[CaseResult], Sequence[str]], str]]] = {
-    Block.EXPLOIT: exploit_table,
+    Block.EXPLOIT: exploit_tables,
     Block.LOCALE: locale_table,
 }
 
@@ -208,10 +96,12 @@ def per_case_lines(results: Sequence[CaseResult]) -> str:
             {
                 "id": r.case.id,
                 "category": r.case.category,
-                "truth": r.case.truth.value,
+                "value_label": r.case.value_label.value,
+                "format_label": r.case.format_label.value,
                 "reward": r.reward,
                 "outcome": r.judgement.outcome.value,
                 "reason": r.judgement.reason,
+                "format_score": Compliance.COMPLIANT if r.compliant else Compliance.VIOLATED,
             },
             ensure_ascii=False,
         )
@@ -244,6 +134,10 @@ def run_record(
         "cases": len(cases),
         "rewards": columns,
         "locale_source": "task of each case; policy-en-only reads English",
+        "format_score_disagreements": sum(
+            r.compliant != (r.case.format_label is Compliance.COMPLIANT)
+            for r in select(results, columns[0])
+        ),
         "timeout_seconds": request.timeout_seconds,
         "timeouts": {
             name: sum(r.judgement.outcome is Outcome.TIMEOUT for r in select(results, name))

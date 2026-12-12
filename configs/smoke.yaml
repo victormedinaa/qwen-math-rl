@@ -9,6 +9,7 @@ data:
   max_examples: 8
 reward:
   correctness: policy
+  payout: value-and-format
   correctness_weight: 1.0
   format_weight: 0.2
 grpo:

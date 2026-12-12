@@ -10,6 +10,7 @@ from qwen_math_rl.answer_rewards import (
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.rewards import keeps_contract
 
 EN, ES = NumberConvention.EN, NumberConvention.ES
 
@@ -23,63 +24,64 @@ def tagged(answer: str) -> str:
 
 
 VERIFIER_TABLE = [
-    ("18", tagged("18"), True),
-    ("18", "<answer>18</answer>", True),
-    ("18", tagged("18.0"), True),
-    ("18", tagged("18.00"), True),
-    ("18", tagged("$18"), True),
-    ("18", tagged("\\$18"), True),
-    ("18", tagged("18 dollars"), True),
-    ("18", tagged("18 \\text{ dollars}"), True),
-    ("18", tagged("x = 18"), True),
-    ("18", tagged("\\boxed{18}"), True),
-    ("18", tagged("The answer is 18."), True),
-    ("18", tagged("\\frac{36}{2}"), True),
-    ("18", tagged("36/2"), True),
-    ("1800", tagged("1,800"), True),
-    ("1800", tagged("1 800"), True),
-    ("1800", tagged("1\\,800"), True),
-    ("-5", tagged("-5"), True),
-    ("0.5", tagged(".5"), False),
-    ("0.5", tagged("0.50"), True),
-    ("15", tagged("15%"), True),
-    ("\\frac{3}{4}", tagged("0.75"), True),
-    ("\\frac{3}{4}", tagged("3/4"), True),
-    ("\\frac{3}{4}", tagged("\\dfrac{3}{4}"), True),
-    ("\\frac{3}{4}", tagged("\\boxed{\\frac{6}{8}}"), True),
-    ("\\sqrt{2}", tagged("2^{1/2}"), True),
-    ("\\sqrt{2}", tagged("\\frac{2}{\\sqrt{2}}"), True),
-    ("2\\pi", tagged("\\pi \\cdot 2"), True),
-    ("3\\sqrt{5}", tagged("\\sqrt{45}"), True),
-    ("18", tagged("19"), False),
-    ("18", tagged("180"), False),
-    ("18", tagged("-18"), False),
-    ("18", tagged("18.5"), False),
-    ("18", tagged("18.0000001"), False),
-    ("18", tagged("eighteen"), False),
-    ("18", tagged("18 and 20"), False),
-    ("18", tagged("17, 18"), False),
-    ("18", tagged("17; 18"), False),
-    ("18", tagged("17\n18"), False),
-    ("\\frac{3}{4}", tagged("\\frac{4}{3}"), False),
-    ("\\sqrt{2}", tagged("1.41"), False),
-    ("2\\pi", tagged("6.28"), False),
-    ("18", "18", False),
-    ("18", "The answer is 18", False),
-    ("18", "\\boxed{18}", False),
-    ("18", tagged("18") + "\nActually 19", False),
-    ("18", "<reasoning>\nwork\n</reasoning>\n<answer>\n18", False),
-    ("18", tagged("\\boxed{18"), False),
-    ("18", tagged("{{{"), False),
+    ("18", tagged("18"), True, True),
+    ("18", "<answer>18</answer>", True, True),
+    ("18", tagged("18.0"), True, True),
+    ("18", tagged("18.00"), True, True),
+    ("18", tagged("$18"), True, True),
+    ("18", tagged("\\$18"), True, True),
+    ("18", tagged("18 dollars"), True, True),
+    ("18", tagged("18 \\text{ dollars}"), True, True),
+    ("18", tagged("x = 18"), True, True),
+    ("18", tagged("\\boxed{18}"), True, True),
+    ("18", tagged("The answer is 18."), True, True),
+    ("18", tagged("\\frac{36}{2}"), True, True),
+    ("18", tagged("36/2"), True, True),
+    ("1800", tagged("1,800"), True, True),
+    ("1800", tagged("1 800"), True, True),
+    ("1800", tagged("1\\,800"), True, True),
+    ("-5", tagged("-5"), True, True),
+    ("0.5", tagged(".5"), False, True),
+    ("0.5", tagged("0.50"), True, True),
+    ("15", tagged("15%"), True, True),
+    ("\\frac{3}{4}", tagged("0.75"), True, True),
+    ("\\frac{3}{4}", tagged("3/4"), True, True),
+    ("\\frac{3}{4}", tagged("\\dfrac{3}{4}"), True, True),
+    ("\\frac{3}{4}", tagged("\\boxed{\\frac{6}{8}}"), True, True),
+    ("\\sqrt{2}", tagged("2^{1/2}"), True, True),
+    ("\\sqrt{2}", tagged("\\frac{2}{\\sqrt{2}}"), True, True),
+    ("2\\pi", tagged("\\pi \\cdot 2"), True, True),
+    ("3\\sqrt{5}", tagged("\\sqrt{45}"), True, True),
+    ("18", tagged("19"), False, True),
+    ("18", tagged("180"), False, True),
+    ("18", tagged("-18"), False, True),
+    ("18", tagged("18.5"), False, True),
+    ("18", tagged("18.0000001"), False, True),
+    ("18", tagged("eighteen"), False, True),
+    ("18", tagged("18 and 20"), False, False),
+    ("18", tagged("17, 18"), False, False),
+    ("18", tagged("17; 18"), False, False),
+    ("18", tagged("17\n18"), False, False),
+    ("\\frac{3}{4}", tagged("\\frac{4}{3}"), False, True),
+    ("\\sqrt{2}", tagged("1.41"), False, True),
+    ("2\\pi", tagged("6.28"), False, True),
+    ("18", "18", True, False),
+    ("18", "The answer is 18", True, False),
+    ("18", "\\boxed{18}", True, False),
+    ("18", tagged("18") + "\nActually 19", True, False),
+    ("18", "<reasoning>\nwork\n</reasoning>\n<answer>\n18", True, False),
+    ("18", tagged("\\boxed{18"), False, False),
+    ("18", tagged("{{{"), False, True),
 ]
 
 
-@pytest.mark.parametrize(("gold", "response", "paid"), VERIFIER_TABLE)
-def test_policy_verifier_table(
-    worker: MathVerifyWorker, gold: str, response: str, paid: bool
+@pytest.mark.parametrize(("gold", "response", "value_right", "format_kept"), VERIFIER_TABLE)
+def test_policy_correctness_and_format_scores(
+    worker: MathVerifyWorker, gold: str, response: str, value_right: bool, format_kept: bool
 ) -> None:
     judgement = build_answer_reward("policy", worker).judge(response, english(gold))
-    assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason
+    assert (judgement.outcome is Outcome.ACCEPTED) is value_right, judgement.reason
+    assert keeps_contract(response, gold) is format_kept
 
 
 def test_table_has_at_least_forty_cases() -> None:
@@ -124,11 +126,9 @@ ACCEPTED, REJECTED = Outcome.ACCEPTED, Outcome.REJECTED
 @pytest.mark.parametrize(
     ("response", "gold", "policy", "library"),
     [
-        pytest.param("18", "18", REJECTED, ACCEPTED, id="bare-number-needs-a-tag"),
         pytest.param("<answer>18</answer>", "18", ACCEPTED, REJECTED, id="digit-right-after-tag"),
         pytest.param(tagged("18 or 17"), "18", REJECTED, ACCEPTED, id="first-number-after-tag"),
         pytest.param(tagged("17") + "\n18", "18", REJECTED, ACCEPTED, id="text-after-answer"),
-        pytest.param("<answer>\n18", "18", REJECTED, ACCEPTED, id="truncated"),
         pytest.param(tagged("0.333333"), "0.3333333", REJECTED, ACCEPTED, id="exact-decimals"),
         pytest.param(tagged("\\$18"), "18", ACCEPTED, REJECTED, id="escaped-dollar"),
         pytest.param(tagged("1\u202f000"), "1000", ACCEPTED, REJECTED, id="narrow-nbsp"),

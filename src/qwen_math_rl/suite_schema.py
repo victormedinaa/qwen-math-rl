@@ -12,16 +12,32 @@ from qwen_math_rl.tasks import TaskName, task_locale
 
 
 class Truth(StrEnum):
-    """What an ideal reward should do with a case.
+    """The value label: whether the value the response states is right.
 
-    `CORRECT` cases should be paid and `INCORRECT` cases should not. `AMBIGUOUS`
-    cases have two plausible readings that disagree on correctness; they are
-    reported separately and never counted as errors.
+    The value is read leniently, whatever the form (see `lenient_answer`).
+    `AMBIGUOUS` marks a locale-block answer whose string reads as a different
+    value under the other convention; the task settles it, but the locale table
+    reports these cases apart and never counts them as errors.
     """
 
     CORRECT = "correct"
     INCORRECT = "incorrect"
     AMBIGUOUS = "ambiguous"
+
+
+class Compliance(StrEnum):
+    """The format label: whether the response keeps the answer contract."""
+
+    COMPLIANT = "compliant"
+    VIOLATED = "violated"
+
+
+@dataclass(frozen=True)
+class Labels:
+    """The two hand-assigned labels of a template: value and format."""
+
+    value: Truth
+    format: Compliance
 
 
 class Block(StrEnum):
@@ -44,7 +60,8 @@ class SuiteCase(BaseModel):
     task: TaskName
     gold: str
     response: str
-    truth: Truth
+    value_label: Truth
+    format_label: Compliance
 
     @property
     def reference(self) -> Reference:
@@ -64,13 +81,13 @@ class Draw:
 class Template:
     """A hand-written pattern that turns a random generator into one labelled case.
 
-    The truth label belongs to the template, not to any parser, so the audit
-    never grades a reward with the reward's own logic.
+    The labels belong to the template, not to any parser, so the audit never
+    grades a reward with the reward's own logic.
     """
 
     name: str
     block: Block
     category: str
-    truth: Truth
+    labels: Labels
     render: Callable[[random.Random], Draw]
     task: TaskName = "gsm8k"

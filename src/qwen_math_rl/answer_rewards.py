@@ -1,7 +1,9 @@
-"""Answer rewards compared in the audit, behind one `AnswerReward` protocol.
+"""Correctness scores compared in the audit, behind one `AnswerReward` protocol.
 
-Each reward judges one response against a `Reference`: the gold answer string
-and the number convention of the task it comes from. The registry
+Each reward judges whether one response states the right value for a
+`Reference`: the gold answer string and the number convention of the task it
+comes from. The format score is separate (`answer_policy`); `rewards` combines
+the two for training. The registry
 `REWARD_FACTORIES` maps a config name to a constructor; the composition roots
 (`train`, `audit-rewards`, `verify-answer`) build rewards only through
 `build_answer_reward`.
@@ -17,8 +19,8 @@ from typing import Final, Literal, Protocol, get_args
 from trl.rewards import accuracy_reward
 
 from qwen_math_rl.answer_candidates import answer_shape
-from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
+from qwen_math_rl.lenient_answer import lenient_candidates
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
 
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
@@ -142,7 +144,12 @@ class TrlAccuracyReward:
 
 
 class PolicyVerifier:
-    """The answer policy of `answer_policy`, then value equivalence.
+    """The correctness score of the policy verifier: is the stated value right?
+
+    The answer is extracted leniently (`lenient_answer`): tags, termination and
+    the number of answer blocks do not matter here, they are the format score
+    of `answer_policy`. A response with no stated answer, or with more than one
+    candidate value, is rejected.
 
     Numeric golds are compared exactly as `Decimal` values, with no SymPy and
     no rounding; the answer is read under the task's convention only
@@ -156,13 +163,16 @@ class PolicyVerifier:
         self.worker = worker
 
     def judge(self, response: str, reference: Reference) -> Judgement:
-        committed = commit_answer(response, answer_shape(reference.gold))
-        if isinstance(committed, Violation):
-            return rejected(committed.value)
+        candidates = lenient_candidates(response, answer_shape(reference.gold))
+        if not candidates:
+            return rejected("no stated answer")
+        if len(candidates) > 1:
+            return rejected("more than one candidate value")
+        [answer] = candidates
         gold_value = parse_plain_number(reference.gold, GOLD_CONVENTION)
         if gold_value is None:
-            return self._symbolic(committed.text, reference.gold)
-        return self._numeric(committed.text, reference, gold_value)
+            return self._symbolic(answer, reference.gold)
+        return self._numeric(answer, reference, gold_value)
 
     def _numeric(self, answer: str, reference: Reference, gold_value: Decimal) -> Judgement:
         value = parse_plain_number(answer, reference.locale)

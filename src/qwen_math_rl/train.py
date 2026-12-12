@@ -22,7 +22,7 @@ from qwen_math_rl.config import RunConfig, load_config
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.prompts import build_dataset
 from qwen_math_rl.provenance import git_sha, package_versions
-from qwen_math_rl.rewards import correctness_reward, format_reward
+from qwen_math_rl.rewards import PAYOUTS, format_reward
 from qwen_math_rl.tiny_tokenizer import build_tiny_tokenizer
 
 LOGGER = logging.getLogger(__name__)
@@ -102,10 +102,11 @@ def run(config: RunConfig) -> None:
     dataset: Dataset = build_dataset(config.data)
     with MathVerifyWorker(config.reward.timeout_seconds) as worker:
         answer_reward = build_answer_reward(config.reward.correctness, worker)
+        correctness = PAYOUTS[config.reward.payout](answer_reward, config.data.locale)
         trainer = GRPOTrainer(
             model=build_model(config, tokenizer),
             processing_class=tokenizer,
-            reward_funcs=[correctness_reward(answer_reward, config.data.locale), format_reward],
+            reward_funcs=[correctness, format_reward],
             args=build_training_args(config),
             train_dataset=dataset,
         )
