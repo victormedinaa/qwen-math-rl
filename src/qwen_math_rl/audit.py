@@ -249,10 +249,10 @@ def run_audit(request: AuditRequest) -> str:
         results = score_cases(cases, rewards)
     elapsed = time.perf_counter() - started
     table = TABLES[request.block](results, request.rewards)
+    record = run_record(request, results, elapsed)
     request.out_dir.mkdir(parents=True, exist_ok=True)
     (request.out_dir / "table.md").write_text(table, encoding="utf-8")
     (request.out_dir / "per_case.jsonl").write_text(per_case_lines(results), encoding="utf-8")
-    record = run_record(request, results, elapsed)
     (request.out_dir / "run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return table
 
