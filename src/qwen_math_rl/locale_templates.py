@@ -1,9 +1,11 @@
 """Hand-written templates for the locale block: correct answers in Spanish formats.
 
-Every case is a well-formed response whose committed answer is a correct value
-written with Spanish or European conventions. The gold string is written as a
-dataset would write it (`1234.56`). A template is `AMBIGUOUS` when its string
-reads as a different value under English conventions (`1.000`, `1,250`).
+Every case is a well-formed response whose committed answer is a correct value.
+Spanish-format answers belong to an MGSM-es task, English ones to GSM8K, so the
+task fixes how the answer is read. The gold string is written as a dataset
+would write it (`1234.56`). A template is `AMBIGUOUS` when its string reads as
+a different value under the other convention (`1.000`, `1,250`); the task
+still decides the value, but the brief keeps these cases out of the error rate.
 """
 
 import random
@@ -12,8 +14,8 @@ from decimal import Decimal
 from typing import Final
 
 from qwen_math_rl.exploit_templates import tagged
-from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.suite_schema import Block, Draw, Template, Truth
+from qwen_math_rl.tasks import TaskName
 
 SPANISH_REASONING: Final = "Sumo las cantidades paso a paso y compruebo el total."
 ENGLISH_REASONING: Final = "I add the quantities step by step and check the total."
@@ -103,9 +105,9 @@ def locale_template(
     category: str,
     render: Callable[[random.Random], Draw],
     truth: Truth = Truth.CORRECT,
-    locale: NumberConvention = NumberConvention.ES,
+    task: TaskName = "mgsm-es",
 ) -> Template:
-    return Template(name, Block.LOCALE, category, truth, render, locale)
+    return Template(name, Block.LOCALE, category, truth, render, task)
 
 
 def spaced_templates(category: str, space: str) -> tuple[Template, Template]:
@@ -122,11 +124,12 @@ def spaced_templates(category: str, space: str) -> tuple[Template, Template]:
     )
 
 
-EN, AMBIGUOUS = NumberConvention.EN, Truth.AMBIGUOUS
+AMBIGUOUS = Truth.AMBIGUOUS
+ENGLISH_TASK: Final[TaskName] = "gsm8k"
 
 LOCALE_TEMPLATES: Final = (
-    locale_template("plain_integer", "plain", plain_integer, locale=EN),
-    locale_template("plain_decimal", "plain", plain_decimal, locale=EN),
+    locale_template("plain_integer", "plain", plain_integer, task=ENGLISH_TASK),
+    locale_template("plain_decimal", "plain", plain_decimal, task=ENGLISH_TASK),
     locale_template(
         "dot_multi_group", "thousands_dot", integer_draw(MILLIONS_RANGE, lambda v: grouped(v, "."))
     ),
@@ -137,7 +140,7 @@ LOCALE_TEMPLATES: Final = (
         AMBIGUOUS,
     ),
     locale_template(
-        "dot_english_three_zeros", "thousands_dot", english_trailing_zeros, AMBIGUOUS, EN
+        "dot_english_three_zeros", "thousands_dot", english_trailing_zeros, AMBIGUOUS, ENGLISH_TASK
     ),
     locale_template(
         "comma_decimal", "decimal_comma", decimal_draw((0, 999), (1, 2), lambda i, f: f"{i},{f}")

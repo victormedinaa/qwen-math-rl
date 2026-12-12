@@ -9,7 +9,8 @@ from collections.abc import Callable
 from typing import Any, Final
 
 from qwen_math_rl.answer_policy import Violation, answer_block
-from qwen_math_rl.answer_rewards import AnswerReward
+from qwen_math_rl.answer_rewards import AnswerReward, Reference
+from qwen_math_rl.numerals import NumberConvention
 
 REASONING_THEN_ANSWER: Final = re.compile(
     r"\s*<reasoning>.*?</reasoning>\s*<answer>.*?</answer>\s*", re.DOTALL
@@ -22,12 +23,19 @@ def completion_texts(completions: Completions) -> list[str]:
     return [completion[0]["content"] for completion in completions]
 
 
-def correctness_reward(answer_reward: AnswerReward) -> RewardFunction:
-    """Wrap `answer_reward` as a TRL reward over the dataset's `answer` column."""
+def correctness_reward(answer_reward: AnswerReward, locale: NumberConvention) -> RewardFunction:
+    """Wrap `answer_reward` as a TRL reward over the dataset's `answer` column.
+
+    `locale` is the number convention of the training task, the same for every row.
+    """
 
     def correctness(completions: Completions, answer: list[str], **_: Any) -> list[float | None]:
         texts = completion_texts(completions)
-        return [answer_reward.judge(t, gold).reward for t, gold in zip(texts, answer, strict=True)]
+        references = [Reference(gold, locale) for gold in answer]
+        return [
+            answer_reward.judge(text, reference).reward
+            for text, reference in zip(texts, references, strict=True)
+        ]
 
     return correctness
 

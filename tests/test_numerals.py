@@ -6,9 +6,8 @@ from hypothesis import strategies as st
 
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
 
-EN = (NumberConvention.EN,)
-ES = (NumberConvention.ES,)
-ES_THEN_EN = (NumberConvention.ES, NumberConvention.EN)
+EN = NumberConvention.EN
+ES = NumberConvention.ES
 
 
 @pytest.mark.parametrize(
@@ -37,18 +36,6 @@ def test_documented_locale_readings(
 ) -> None:
     assert parse_plain_number(text, EN) == english
     assert parse_plain_number(text, ES) == spanish
-
-
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        ("1.000", Decimal(1000)),
-        ("1,234.56", Decimal("1234.56")),
-        ("0.5", Decimal("0.5")),
-    ],
-)
-def test_spanish_first_falls_back_to_english(text: str, expected: Decimal) -> None:
-    assert parse_plain_number(text, ES_THEN_EN) == expected
 
 
 @pytest.mark.parametrize(

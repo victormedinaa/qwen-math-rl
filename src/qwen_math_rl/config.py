@@ -7,6 +7,8 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from qwen_math_rl.answer_rewards import RewardName
+from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.tasks import task_locale
 
 
 class Frozen(BaseModel):
@@ -21,6 +23,11 @@ class ModelConfig(Frozen):
 class DataConfig(Frozen):
     source: Literal["gsm8k", "synthetic"]
     max_examples: int | None = Field(default=None, gt=0)
+
+    @property
+    def locale(self) -> NumberConvention:
+        """Number convention of the dataset, used to read every answer to it."""
+        return task_locale(self.source)
 
 
 class RewardConfig(Frozen):

@@ -7,7 +7,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
-from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.answer_rewards import Reference
+from qwen_math_rl.tasks import TaskName, task_locale
 
 
 class Truth(StrEnum):
@@ -40,10 +41,15 @@ class SuiteCase(BaseModel):
     block: Block
     category: str
     template: str
-    locale: NumberConvention
+    task: TaskName
     gold: str
     response: str
     truth: Truth
+
+    @property
+    def reference(self) -> Reference:
+        """The gold answer with the number convention of the case's task."""
+        return Reference(self.gold, task_locale(self.task))
 
 
 @dataclass(frozen=True)
@@ -67,4 +73,4 @@ class Template:
     category: str
     truth: Truth
     render: Callable[[random.Random], Draw]
-    locale: NumberConvention = NumberConvention.EN
+    task: TaskName = "gsm8k"
