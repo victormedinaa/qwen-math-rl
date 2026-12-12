@@ -130,7 +130,8 @@ The real configs need a 24 GB GPU and download the model and GSM8K from the Hugg
 ```
 src/qwen_math_rl/   numerals, answer_policy, equivalence, answer_rewards, suite_schema,
                     exploit_templates, locale_templates, exploit_suite, audit, answer_cli,
-                    rewards (TRL adapters), config, prompts, provenance, tiny_tokenizer, train
+                    rewards (TRL adapters), metrics (pass@k, maj@k), config, prompts,
+                    provenance, tiny_tokenizer, train
 data/               exploit_suite.jsonl (366 cases, seed 0)
 results/            exploit/ and locale/ audit outputs
 configs/            smoke.yaml, gsm8k_qwen0.5b.yaml, gsm8k_qwen0.5b_naive.yaml
