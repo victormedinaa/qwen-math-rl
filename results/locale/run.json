@@ -26,8 +26,8 @@
     "policy-en-only": 0
   },
   "math_verify_extra": "antlr4-13-2",
-  "git_sha": "8044cc8f35371f8257f59ea070afb304b6397d41",
-  "tracked_files_clean": false,
+  "git_sha": "295e5bdc09892a3d357d34dadab0e63c05c44db1",
+  "tracked_files_clean": true,
   "versions": {
     "math-verify": "0.9.0",
     "latex2sympy2-extended": "1.11.0",
@@ -36,5 +36,5 @@
     "trl": "1.19.0"
   },
   "python": "3.12.3",
-  "wall_seconds": 3.3
+  "wall_seconds": 2.7
 }
