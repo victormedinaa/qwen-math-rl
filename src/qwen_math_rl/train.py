@@ -3,9 +3,7 @@
 import argparse
 import json
 import logging
-import subprocess
 import sys
-from importlib.metadata import version
 from pathlib import Path
 
 import torch
@@ -21,6 +19,7 @@ from trl import GRPOConfig, GRPOTrainer
 
 from qwen_math_rl.config import RunConfig, load_config
 from qwen_math_rl.prompts import build_dataset
+from qwen_math_rl.provenance import git_sha, package_versions
 from qwen_math_rl.rewards import correctness_reward, format_reward
 from qwen_math_rl.tiny_tokenizer import build_tiny_tokenizer
 
@@ -83,16 +82,6 @@ def build_training_args(config: RunConfig) -> GRPOConfig:
     )
 
 
-def git_sha() -> str:
-    try:
-        out = subprocess.run(
-            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return "unknown"
-    return out.stdout.strip()
-
-
 def write_run_record(config: RunConfig) -> None:
     """Write the resolved config, git SHA, seed and package versions next to the outputs."""
     config.output_dir.mkdir(parents=True, exist_ok=True)
@@ -100,7 +89,7 @@ def write_run_record(config: RunConfig) -> None:
         "config": json.loads(config.model_dump_json()),
         "git_sha": git_sha(),
         "seed": config.seed,
-        "versions": {name: version(name) for name in TRACKED_PACKAGES},
+        "versions": package_versions(TRACKED_PACKAGES),
     }
     (config.output_dir / "run.json").write_text(json.dumps(record, indent=2))
 
