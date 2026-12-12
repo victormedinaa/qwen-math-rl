@@ -14,3 +14,7 @@ jobs:
       - run: uv run mypy src
       - run: uv run pytest
       - run: uv run train --config configs/smoke.yaml
+      - run: uv run audit-rewards --block exploit --out "$RUNNER_TEMP/exploit"
+      - run: diff results/exploit/table.md "$RUNNER_TEMP/exploit/table.md"
+      - run: uv run audit-rewards --block locale --out "$RUNNER_TEMP/locale"
+      - run: diff results/locale/table.md "$RUNNER_TEMP/locale/table.md"
