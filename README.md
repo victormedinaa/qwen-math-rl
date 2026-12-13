@@ -151,7 +151,7 @@ The real configs need a 24 GB GPU and download the model and GSM8K from the Hugg
 
 ```
 src/qwen_math_rl/   numerals, tasks (dataset to number convention), answer_candidates,
-                    answer_policy (format score), lenient_answer, equivalence,
+                    format_contract (format score), lenient_answer, equivalence,
                     answer_rewards (correctness scores), suite_schema, exploit_templates,
                     locale_templates, exploit_suite, audit, audit_tables, answer_cli,
                     rewards (TRL adapters), metrics (pass@k, maj@k), config, prompts,

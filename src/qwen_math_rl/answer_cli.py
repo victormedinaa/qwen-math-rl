@@ -4,10 +4,10 @@ import argparse
 import sys
 
 from qwen_math_rl.answer_candidates import answer_shape
-from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.answer_rewards import REWARD_NAMES, Reference, build_answer_reward
 from qwen_math_rl.audit import DEFAULT_TIMEOUT_SECONDS
 from qwen_math_rl.equivalence import MathVerifyWorker
+from qwen_math_rl.format_contract import Violation, commit_answer
 from qwen_math_rl.tasks import TASK_LOCALES, task_locale
 
 

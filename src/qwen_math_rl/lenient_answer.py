@@ -19,7 +19,7 @@ import re
 from typing import Final
 
 from qwen_math_rl.answer_candidates import AnswerShape, answer_candidates
-from qwen_math_rl.answer_policy import ANSWER_PHRASE, CLOSE_TAG, OPEN_TAG, boxed_contents
+from qwen_math_rl.format_contract import ANSWER_PHRASE, CLOSE_TAG, OPEN_TAG, boxed_contents
 
 PARTIAL_CLOSING_TAG: Final = re.compile(r"\s*</?[A-Za-z]*$")
 REASONING_BLOCK: Final = re.compile(r"<reasoning>.*?</reasoning>", re.DOTALL)

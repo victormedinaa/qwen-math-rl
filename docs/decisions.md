@@ -44,7 +44,7 @@ Options: one combined score; two scores reported apart and combined only for tra
 
 Choice: two scores everywhere.
 - Correctness: is the stated value right? The answer is read leniently (`lenient_answer`): from every `<answer>` block, closed or cut off, else every `\boxed{}`, else the whole response when it is nothing but an answer. Reasoning text is never mined for a number. More than one candidate value is wrong. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the task's convention is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
-- Format: the answer contract (`answer_policy`): exactly one closed `<answer>` block, nothing after it, a non-empty answer with at most one `\boxed{}` and one candidate value.
+- Format: the answer contract (`format_contract`): exactly one closed `<answer>` block, nothing after it, a non-empty answer with at most one `\boxed{}` and one candidate value.
 - Training (`rewards`): with `reward.payout: value-and-format`, the default, the correctness term pays `correctness_weight` only when both scores hold; the format term pays `format_weight` for the contract alone. `value-only` pays the correctness score alone and is used by the naive run. The format term replaces the earlier regex that also required a `<reasoning>` block.
 - Evaluation and audit report the two scores separately; every suite case carries a value label and a format label.
 
