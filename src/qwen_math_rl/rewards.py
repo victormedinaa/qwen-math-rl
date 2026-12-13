@@ -2,7 +2,7 @@
 
 Two scores are computed for every completion. The correctness score comes from
 the `AnswerReward` named in `reward.correctness`; the format score is the answer
-contract of `answer_policy`. With `reward.payout: value-and-format` (the
+contract of `format_contract`. With `reward.payout: value-and-format` (the
 default) the correctness term pays 1 only when both hold, so a right value
 outside the contract earns nothing. `value-only` pays the correctness score
 alone, which reproduces the original naive reward. The format term pays the
@@ -18,8 +18,8 @@ from collections.abc import Callable
 from typing import Any, Final, Literal
 
 from qwen_math_rl.answer_candidates import answer_shape
-from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.answer_rewards import AnswerReward, Reference
+from qwen_math_rl.format_contract import Violation, commit_answer
 from qwen_math_rl.numerals import NumberConvention
 
 Completions = list[list[dict[str, Any]]]

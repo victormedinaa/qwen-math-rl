@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Final
 
 from qwen_math_rl.answer_candidates import answer_shape
-from qwen_math_rl.answer_policy import Violation, commit_answer
 from qwen_math_rl.answer_rewards import (
     REWARD_NAMES,
     AnswerReward,
@@ -39,6 +38,7 @@ from qwen_math_rl.audit_tables import (
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
+from qwen_math_rl.format_contract import Violation, commit_answer
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
 from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase

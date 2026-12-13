@@ -1,7 +1,7 @@
 import pytest
 
 from qwen_math_rl.answer_candidates import AnswerShape, answer_shape
-from qwen_math_rl.answer_policy import Committed, Violation, boxed_contents, commit_answer
+from qwen_math_rl.format_contract import Committed, Violation, boxed_contents, commit_answer
 
 
 def tagged(answer: str) -> str:

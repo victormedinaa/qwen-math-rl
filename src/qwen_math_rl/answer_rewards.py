@@ -2,7 +2,7 @@
 
 Each reward judges whether one response states the right value for a
 `Reference`: the gold answer string and the number convention of the task it
-comes from. The format score is separate (`answer_policy`); `rewards` combines
+comes from. The format score is separate (`format_contract`); `rewards` combines
 the two for training. The registry
 `REWARD_FACTORIES` maps a config name to a constructor; the composition roots
 (`train`, `audit-rewards`, `verify-answer`) build rewards only through
@@ -148,7 +148,7 @@ class PolicyVerifier:
 
     The answer is extracted leniently (`lenient_answer`): tags, termination and
     the number of answer blocks do not matter here, they are the format score
-    of `answer_policy`. A response with no stated answer, or with more than one
+    of `format_contract`. A response with no stated answer, or with more than one
     candidate value, is rejected.
 
     Numeric golds are compared exactly as `Decimal` values, with no SymPy and
