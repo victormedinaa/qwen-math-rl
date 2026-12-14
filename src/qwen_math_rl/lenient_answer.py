@@ -19,7 +19,12 @@ import re
 from typing import Final
 
 from qwen_math_rl.answer_candidates import answer_candidates
-from qwen_math_rl.format_contract import ANSWER_PHRASE, CLOSE_TAG, OPEN_TAG, boxed_contents
+from qwen_math_rl.format_contract import (
+    CLOSE_TAG,
+    OPEN_TAG,
+    boxed_contents,
+    without_answer_phrases,
+)
 from qwen_math_rl.tasks import AnswerSpec
 
 PARTIAL_CLOSING_TAG: Final = re.compile(r"\s*</?[A-Za-z]*$")
@@ -46,7 +51,7 @@ def answer_sources(response: str) -> list[str]:
 
 def source_candidates(source: str, spec: AnswerSpec) -> list[str]:
     """Candidates of one source after removing an answer phrase and unwrapping `\\boxed{}`."""
-    text = ANSWER_PHRASE.sub("", source.strip())
+    text = without_answer_phrases(source)
     boxed = boxed_contents(text)
     if boxed is None:
         return []

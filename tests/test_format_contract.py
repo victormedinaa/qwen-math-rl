@@ -161,3 +161,28 @@ def test_answer_must_read_as_a_value_of_the_declared_type(
     contract = commit_answer(tagged(answer), spec)
     assert (contract is not Violation.NOT_A_VALUE) is kept, contract
     assert isinstance(contract, Committed) is kept, contract
+
+
+@pytest.mark.parametrize(
+    ("answer", "locale", "expected"),
+    [
+        ("18 is the answer", EN, "18"),
+        ("18 is the final answer.", EN, "18"),
+        ("18 is correct", EN, "18"),
+        ("18, is right", EN, "18"),
+        ("18 es la respuesta", NumberConvention.ES, "18"),
+        ("18 es correcto", NumberConvention.ES, "18"),
+        ("La respuesta es 18", NumberConvention.ES, "18"),
+        ("Respuesta final: 18", NumberConvention.ES, "18"),
+    ],
+)
+def test_answer_phrases_before_or_after_the_value_are_removed(
+    answer: str, locale: NumberConvention, expected: str
+) -> None:
+    spec = AnswerSpec(locale, AnswerType.SCALAR)
+    assert commit_answer(tagged(answer), spec) == Committed(expected)
+
+
+@pytest.mark.parametrize("answer", ["18 is not the answer", "18 is wrong", "18 is incorrect"])
+def test_a_verdict_against_the_value_is_not_an_answer_phrase(answer: str) -> None:
+    assert commit_answer(tagged(answer), SCALAR) == Violation.NOT_A_VALUE
