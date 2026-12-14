@@ -54,6 +54,22 @@ Choice: the grammar in `qwen_math_rl.answer_grammar`, whose docstring is the spe
 
 Consequence: every wrong answer from the three rounds pays 0 in both terms (`tests/test_rewards.py`). Right values with words outside the grammar (`18 times`, `18, in total`, `probably 18`, `18 apples`, `x = 18` under a scalar task) also pay 0: the reward now asks the model to write the answer in a fixed form, and the prompt tells it which. The unit list is closed, so an object noun from a GSM8K problem (`apples`, `tickets`) is refused; that is the price of not guessing which words change a value. A space-grouped string such as `841 840` on one line is one number, as the brief's space separators require; a line break between two numbers breaks the grammar. Under `expression`, a single-letter variable may not be set apart from another operand by a space (`18 o 19`, `x y`), so products are written `2x` or `x \cdot y`, and `xy` is refused as a word. The property tests check that generated grammatical answers are accepted at their value and that appending or prepending any word that is not an allowed unit or scale word breaks them.
 
+## Grammar tightening after the fourth review
+
+Context: the first grammar tested digits with `str.isdigit` and regular expressions with `\d`, both true for `²`, `₂`, `①` and fullwidth digits, so `18²` passed as a LaTeX token and Math-Verify read it as 18. The `latex` production accepted an operator with nothing after it (`18 +`, `\left 18`), `\text{}` groups were stripped before the quantity was read (`\text{1}8` read as 18), and lists went to Math-Verify, which compares them as sets (`-1, 5, 5` equalled `-1, 5`). The same review counted `18.` as the commonest right answer the grammar refused.
+
+Options: map non-ASCII digits to ASCII; refuse them. Compare lists as sets, as tuples, or as multisets. Allow any trailing punctuation, or one full stop.
+
+Choice: digits are `[0-9]` everywhere the reward reads (`numerals`, `answer_grammar`); any other digit character makes the answer ungrammatical, and a hypothesis property inserts one at every position of generated answers. Every operator needs an operand after it, only a sign may open an expression, and `\left` pairs with a later `\right` around a bracket. A `\text{}` group in a quantity must hold exactly one unit or scale word. A `list` answer is compared with the gold as a multiset of the gold's length, in any order; a bracketed comma group (`(-1, 5)`) is a tuple or an interval and is refused under `list`, so several values have one written form. One final full stop is dropped before parsing, also after a whole-answer box (`\boxed{18}.`); a second stop, a stop after a space and a final comma are not, so `18,` keeps its meaning in neither convention and `18. 5` stays refused.
+
+Consequence: the review's probes pay 0 in both terms in English and Spanish under `scalar` and `expression` (`tests/test_answer_grammar.py`, `tests/test_answer_rewards.py`) and are suite templates (`notation_templates`). The `last-number` baseline keeps Python's `\d`, because it reproduces the common regex reward rather than the shipped one. `18'` and `18_{19}` are still paid under `expression`; I left primes and subscripts after numbers alone because MATH answers use them after variables and I have no MATH loader to measure the cost of a narrower rule.
+
+## Audits write to outputs/ by default
+
+Context: `audit-rewards` without `--out` overwrote the committed `results/`, so the quickstart dirtied the tree and the next run recorded `tracked_files_clean: false`.
+
+Choice: the default output is `outputs/audit/<block>/`, which git ignores. Regenerating committed results takes `--out results/<block>`, on a clean tree, as the README states.
+
 ## Lenient reading is an evaluation diagnostic
 
 Context: before the grammar, the correctness score read values leniently: any answer block, closed or cut off, else a `\boxed{}`, else a bare answer, with hedges removed and words after a number read by rule. That machinery is what the reviews kept breaking.
@@ -78,7 +94,7 @@ Context: commas inside an answer separate candidate values, except in a list ans
 
 Options: infer from the gold; declare a type per problem; one rule for all tasks.
 
-Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values; a list, tuple or set). Only `list` lets a top-level `, ` separate values inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
+Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values written as a bare comma list, compared as a multiset). Only `list` lets a top-level `, ` separate values inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
 
 Consequence: a MATH problem whose answer is a list is outside the grammar, and pays nothing, until a loader declares it `list`. The suite's `list_answers` category answers `-1, 5` to a `list` problem whose gold is `-1, 5`, where it is right, and to an `expression` problem whose gold is `5`, where it states two values. An earlier probe gave `-1, 5` to an `expression` problem whose gold was also `-1, 5` and labelled it wrong; that counted an answer byte-identical to its gold as a false positive, so I replaced it.
 
