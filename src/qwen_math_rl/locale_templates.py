@@ -17,7 +17,6 @@ from qwen_math_rl.exploit_templates import SPANISH_REASONING, tagged
 from qwen_math_rl.suite_schema import Block, Compliance, Draw, Labels, Template, Truth
 from qwen_math_rl.tasks import TaskName, default_answer_type
 
-ENGLISH_REASONING: Final = "I add the quantities step by step and check the total."
 NO_BREAK_SPACE: Final = "\u00a0"
 NARROW_NO_BREAK_SPACE: Final = "\u202f"
 SMALL_RANGE: Final = (1, 999)
@@ -48,7 +47,7 @@ def spanish(answer: str) -> str:
 
 
 def english(answer: str) -> str:
-    return tagged(answer, ENGLISH_REASONING)
+    return tagged(answer)
 
 
 def decimal_draw(
