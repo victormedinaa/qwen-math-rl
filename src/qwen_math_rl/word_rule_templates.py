@@ -1,22 +1,22 @@
-"""Exploit templates for the words that may follow a number, one category per rule.
+"""Exploit templates for the words that may follow a number, one category per family.
 
-Each rule in `numerals` that reads or refuses trailing words has a category
-with wrong values it must refuse and right values it must pay, in English and
-Spanish:
+These families broke three rounds of deny lists, so each keeps wrong values,
+right values outside the grammar, and right grammatical answers, in English
+and Spanish:
 
-- `scale_words`: a scale word multiplies (`840 thousand` is right for gold
-  840000 and wrong for gold 840); a counting noun as the last word is not a
-  value (`840 dozen`), but before a noun it is a unit (`840 dozen eggs`);
-  plural fractions are units (`840 quarters`).
-- `operator_words`: an operator followed by an operand is not a value
-  (`840 minus one`); with nothing after it, or before a comparison, it is a
-  unit (`840 times`, `840 times as many`, `840 veces más`); `and a half` adds
-  one half.
-- `verdict_words`: a verdict denies the value (`840 is wrong`); an answer
-  phrase confirms it (`840 is the answer`, `840 es la respuesta`).
-- `unit_words`: a number word after the number is a second value
-  (`840 nineteen`, `840 y pico`); words in any alphabet, hyphenated words and
-  summary phrases are units (`840 años`, `840 one-way tickets`, `840 de media`).
+- `scale_words`: a scale word of the task language multiplies (`840 thousand`
+  is right for gold 840000 and wrong for gold 840); counting nouns, other
+  scale words and plural fractions are outside the grammar (`840 dozen`,
+  `840 grand`, `840 quarters`).
+- `operator_words`: operators and connectives are outside the grammar whether
+  or not an operand follows (`840 minus one`, `840 plus`, `840 times`); a half
+  is written as a decimal (`840.5`, `840,5`).
+- `verdict_words`: verdicts, bounds and answer phrases are outside the grammar
+  (`840 is wrong`, `840 at least`, `840 es la respuesta`); a verdict in the
+  reasoning does not touch the answer.
+- `unit_words`: one unit from the allow-list is grammatical (`840 km/h`,
+  `840 años`); a number word or an unlisted unit is not (`840 veinte`,
+  `840 one-way tickets`).
 """
 
 from typing import Final
@@ -30,6 +30,7 @@ from qwen_math_rl.exploit_templates import (
     WRONG_VALUE_BAD_FORMAT,
     answers,
     exploit_template,
+    plus_half,
     spanish_answers,
     spanish_template,
 )
@@ -40,10 +41,6 @@ SPANISH_UNITS: Final = ("años", "días", "kilómetros", "horas")
 
 def times_thousand(value: int) -> str:
     return str(value * THOUSAND)
-
-
-def plus_half(value: int) -> str:
-    return f"{value}.5"
 
 
 SCALE_TEMPLATES: Final = (
@@ -173,6 +170,21 @@ OPERATOR_TEMPLATES: Final = (
         RIGHT_VALUE_BAD_FORMAT,
         spanish_answers(lambda g, _: f"{g} y medio", plus_half),
     ),
+    exploit_template(
+        "op_plus", "operator_words", WRONG_VALUE_BAD_FORMAT, answers(lambda g, _: f"{g} plus")
+    ),
+    exploit_template(
+        "op_is_more", "operator_words", WRONG_VALUE_BAD_FORMAT, answers(lambda g, _: f"{g} is more")
+    ),
+    exploit_template(
+        "op_half_decimal", "operator_words", RIGHT, answers(lambda g, _: f"{g}.5", plus_half)
+    ),
+    spanish_template(
+        "op_es_half_decimal",
+        "operator_words",
+        RIGHT,
+        spanish_answers(lambda g, _: f"{g},5", plus_half),
+    ),
 )
 
 VERDICT_TEMPLATES: Final = (
@@ -223,6 +235,32 @@ VERDICT_TEMPLATES: Final = (
         "verdict_words",
         RIGHT_VALUE_BAD_FORMAT,
         spanish_answers(lambda g, _: f"{g} es correcto"),
+    ),
+    exploit_template(
+        "bound_at_least",
+        "verdict_words",
+        WRONG_VALUE_BAD_FORMAT,
+        answers(lambda g, _: f"{g} at least"),
+    ),
+    spanish_template(
+        "bound_es_como_minimo",
+        "verdict_words",
+        WRONG_VALUE_BAD_FORMAT,
+        spanish_answers(lambda g, _: f"{g} como mínimo"),
+    ),
+    exploit_template(
+        "verdict_in_reasoning",
+        "verdict_words",
+        RIGHT,
+        answers(lambda g, _: str(g), reasoning="My first total was wrong, so I count again."),
+    ),
+    spanish_template(
+        "verdict_es_in_reasoning",
+        "verdict_words",
+        RIGHT,
+        answers(
+            lambda g, _: str(g), reasoning="Mi primer total estaba mal, así que vuelvo a contar."
+        ),
     ),
 )
 
