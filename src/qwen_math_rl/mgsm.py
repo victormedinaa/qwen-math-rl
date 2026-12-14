@@ -1,4 +1,4 @@
-"""The Spanish split of MGSM: a pinned, checksummed download and its parser.
+"""The Spanish split of MGSM: the committed, checksummed copy and its parser.
 
 MGSM (Shi et al., 2022, arXiv:2210.03057) is the 250 GSM8K test problems
 translated by human annotators into ten languages. The authoritative copy is
@@ -10,7 +10,9 @@ and four answers group thousands with an English comma (`2,125`), which is
 removed as the GSM8K loader does. Every problem gets the MGSM-es task, so its
 answers are read with Spanish conventions, and the task's answer type, `scalar`.
 
-The data is downloaded, not committed, by `download-mgsm-es`.
+The file is committed unchanged as `data/mgsm_es.tsv`, with its attribution
+in `data/ATTRIBUTION.md`, and `load_mgsm_es` reads it by default. The
+downloader `download-mgsm-es` is an optional refresh from the pinned commit.
 """
 
 import argparse
@@ -29,7 +31,7 @@ from qwen_math_rl.tasks import Problem, TaskName, default_answer_type
 LOGGER = logging.getLogger(__name__)
 TASK: Final[TaskName] = "mgsm-es"
 DOWNLOAD_TIMEOUT_SECONDS: Final = 30.0
-DEFAULT_PATH: Final = Path("data/external/mgsm_es.tsv")
+DEFAULT_PATH: Final = Path("data/mgsm_es.tsv")
 FIELDS_PER_LINE: Final = 2
 
 Fetch = Callable[[str], bytes]
@@ -107,12 +109,12 @@ def parse_mgsm_tsv(text: str) -> list[Problem]:
 
 
 def load_mgsm_es(path: Path = DEFAULT_PATH, pinned: PinnedFile = MGSM_ES) -> list[Problem]:
-    """Read the downloaded Spanish split after checking it is the pinned file.
+    """Read the Spanish split, the committed copy by default, after checking its SHA-256.
 
     Raises
     ------
     FileNotFoundError
-        If `path` does not exist; run `download-mgsm-es` first.
+        If `path` does not exist; `download-mgsm-es` restores it.
     ChecksumMismatchError
         If the file is not the pinned one.
     """
@@ -126,7 +128,8 @@ def load_mgsm_es(path: Path = DEFAULT_PATH, pinned: PinnedFile = MGSM_ES) -> lis
 def main(argv: list[str] | None = None) -> None:
     """CLI `download-mgsm-es`: fetch the pinned MGSM Spanish split and check it."""
     parser = argparse.ArgumentParser(
-        description="Download MGSM-es (CC BY 4.0, Shi et al. 2022) at a pinned commit."
+        description="Refresh the committed MGSM-es copy (CC BY 4.0, Shi et al. 2022) from its "
+        "pinned commit; the SHA-256 must match."
     )
     parser.add_argument("--out", type=Path, default=DEFAULT_PATH, help="Destination TSV path.")
     args = parser.parse_args(argv)
