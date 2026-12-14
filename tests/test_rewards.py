@@ -66,6 +66,10 @@ def test_payouts_registry_names_both_rules() -> None:
         ("<reasoning>x</reasoning><answer>1</answer><answer>2</answer>", 0.0),
         ("<reasoning>x</reasoning><answer>1", 0.0),
         (WELL_FORMED.format("17 or 18"), 0.0),
+        (WELL_FORMED.format("TBD"), 0.0),
+        (WELL_FORMED.format("\\boxed{N/A}"), 0.0),
+        (WELL_FORMED.format("..."), 0.0),
+        (WELL_FORMED.format(""), 0.0),
         ("", 0.0),
     ],
 )
