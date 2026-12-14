@@ -46,11 +46,11 @@ def test_correctness_table_rates_are_hand_computed() -> None:
     outcomes = [ACC, ACC, REJ, TIME, REJ, ACC]
     results = [result(c, "policy", o) for c, o in zip([*wrong, *bare], outcomes, strict=True)]
     table = correctness_table(results, ["policy"])
-    assert (
-        "| reward | wrong FP (n=4) | bare FN (n=2) | value FP (mean of 1 category) "
-        "| value FN (mean of 1 category) | timeouts |"
-    ) in table
-    assert "| policy | 0.50 | 0.50 | 0.50 | 0.50 | 1 |" in table
+    assert "| category | n wrong | n right | policy |" in table
+    assert "| wrong | 4 | 0 | 0.50 / - |" in table
+    assert "| bare | 0 | 2 | - / 0.50 |" in table
+    assert "| mean of categories (1 / 1) |  |  | 0.50 / 0.50 |" in table
+    assert "| timeouts |  |  | 1 |" in table
 
 
 def test_format_table_pays_violations_only_without_the_gate() -> None:
@@ -60,11 +60,11 @@ def test_format_table_pays_violations_only_without_the_gate() -> None:
     results = [result(c, "policy", o) for c, o in zip([*bare, *right], outcomes, strict=True)]
     table = format_table(results, ["policy"])
     assert (
-        "| training reward | bare (n=4) | violations paid (mean of 1 category) "
-        "| right and compliant refused (mean of 1 category) |"
+        "| category | n violating | n right and compliant | policy | policy, value and format |"
     ) in table
-    assert "| policy | 0.75 | 0.75 | 0.50 |" in table
-    assert "| policy, value and format | 0.00 | 0.00 | 0.50 |" in table
+    assert "| bare | 4 | 0 | 0.75 / - | 0.00 / - |" in table
+    assert "| right | 0 | 2 | - / 0.50 | - / 0.50 |" in table
+    assert "| mean of categories (1 / 1) |  |  | 0.75 / 0.50 | 0.00 / 0.50 |" in table
 
 
 def test_summary_columns_weight_categories_equally_whatever_their_size() -> None:
@@ -73,8 +73,12 @@ def test_summary_columns_weight_categories_equally_whatever_their_size() -> None
     outcomes = [ACC, ACC, ACC, ACC, REJ]
     results = [result(c, "policy", o) for c, o in zip([*large, *small], outcomes, strict=True)]
     correctness = correctness_table(results, ["policy"])
-    assert "| policy | 1.00 | 0.00 | 0.50 | n/a | 0 |" in correctness
-    assert "| policy | 1.00 | 0.00 | 0.50 | n/a |" in format_table(results, ["policy"])
+    assert "| large | 4 | 0 | 1.00 / - |" in correctness
+    assert "| small | 1 | 0 | 0.00 / - |" in correctness
+    assert "| mean of categories (2 / 0) |  |  | 0.50 / - |" in correctness
+    assert "| mean of categories (2 / 0) |  |  | 0.50 / - | 0.00 / - |" in format_table(
+        results, ["policy"]
+    )
 
 
 def test_locale_table_keeps_ambiguous_cases_out_of_the_error_rate() -> None:
@@ -95,10 +99,9 @@ def test_run_audit_writes_tables_cases_and_provenance(tmp_path: Path) -> None:
     write_suite(cases, suite)
     request = AuditRequest(suite, Block.EXPLOIT, ("exact-match", "policy"), 5.0, tmp_path / "out")
     table = run_audit(request)
-    assert "| exact-match | 0.00 | 0.00 | 0.00 | 0.00 | 0 |" in table
-    assert "| policy | 0.00 | 0.00 | 0.00 | 0.00 | 0 |" in table
-    assert "| exact-match | 1.00 | 1.00 | n/a |" in table
-    assert "| policy, value and format | 0.00 | 0.00 | n/a |" in table
+    assert "| bare | 0 | 1 | - / 0.00 | - / 0.00 |" in table
+    assert "| wrong | 1 | 0 | 0.00 / - | 0.00 / - |" in table
+    assert "| bare | 1 | 0 | 1.00 / - | 1.00 / - | 0.00 / - |" in table
     assert (tmp_path / "out" / "table.md").read_text() == table
     lines = (tmp_path / "out" / "per_case.jsonl").read_text().splitlines()
     assert len(lines) == 4
