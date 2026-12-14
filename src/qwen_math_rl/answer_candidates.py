@@ -35,7 +35,8 @@ English vocabulary applies.
 import re
 from typing import Final
 
-from qwen_math_rl.numerals import NumberConvention, has_value_word
+from qwen_math_rl.lenient_numerals import has_value_word
+from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 HEDGE_PHRASES: Final = re.compile(

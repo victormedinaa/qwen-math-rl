@@ -4,7 +4,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
+from qwen_math_rl.lenient_numerals import looks_like_number, parse_plain_number
+from qwen_math_rl.numerals import NumberConvention
 
 EN = NumberConvention.EN
 ES = NumberConvention.ES
