@@ -26,8 +26,8 @@
     "policy-en-only": 0
   },
   "math_verify_extra": "antlr4-13-2",
-  "git_sha": "d79336c6234b12617c597169e36c00d03ab89f55",
-  "tracked_files_clean": false,
+  "git_sha": "b96514facf53d8e1e3c41c8596c6a7b3ab8e130f",
+  "tracked_files_clean": true,
   "versions": {
     "math-verify": "0.9.0",
     "latex2sympy2-extended": "1.11.0",
