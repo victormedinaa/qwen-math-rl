@@ -217,3 +217,28 @@ def test_policy_pays_nothing_for_non_ascii_digits(
     reference = Reference(gold, locale, answer_type)
     assert build_answer_reward("policy", worker).judge(tagged(answer), reference).reward == 0.0
     assert not keeps_contract(tagged(answer), reference.spec)
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold", "paid"),
+    [
+        ("-1, 5", "-1, 5", True),
+        ("5, -1", "-1, 5", True),
+        ("\\frac{1}{2}, 3", "0.5, 3", True),
+        ("5, 5", "5, 5", True),
+        ("x = 1, y = 2", "x = 1, y = 2", True),
+        ("-1, 5, 5", "-1, 5", False),
+        ("-1, 5, -1", "-1, 5", False),
+        ("-1, -1", "-1, 5", False),
+        ("5, -1", "5, 5", False),
+        ("5", "-1, 5", False),
+        ("-1, 5", "5", False),
+        ("(-1, 5)", "-1, 5", False),
+    ],
+)
+def test_policy_compares_lists_as_multisets_of_the_gold_length(
+    worker: MathVerifyWorker, answer: str, gold: str, paid: bool
+) -> None:
+    reference = Reference(gold, EN, AnswerType.LIST)
+    judgement = build_answer_reward("policy", worker).judge(tagged(answer), reference)
+    assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason

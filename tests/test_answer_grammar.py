@@ -450,3 +450,15 @@ def test_dangling_operators_and_empty_groups_are_outside_the_grammar(
 )
 def test_well_formed_operators_and_unit_groups_stay_grammatical(answer: str) -> None:
     assert parse_answer(answer, scalar(EN)) is not None
+
+
+@pytest.mark.parametrize("answer", ["(-1, 5)", "[-1, 5]", "[0, 1)", "\\left(-1, 5\\right)"])
+def test_bracketed_comma_groups_are_outside_the_list_grammar(answer: str) -> None:
+    assert parse_answer(answer, AnswerSpec(EN, AnswerType.LIST)) is None
+    assert parse_answer(answer, AnswerSpec(EN, AnswerType.EXPRESSION)) is not None
+
+
+def test_a_list_keeps_every_element_in_order() -> None:
+    parsed = parse_answer("-1, 5, 5", AnswerSpec(EN, AnswerType.LIST))
+    assert parsed is not None
+    assert [member.value for member in parsed.members] == [-1, 5, 5]

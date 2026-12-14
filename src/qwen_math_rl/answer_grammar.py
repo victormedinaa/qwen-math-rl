@@ -22,8 +22,9 @@ spaces), so a space below is one ASCII space.
     fraction    := [sign] number "/" number
                  | [sign] ("\\frac" | "\\dfrac" | "\\tfrac") "{" number "}" "{" number "}"
     latex       := tokens: numbers, the symbols of NUMERIC_SYMBOLS and the commands of
-                   NUMERIC_COMMANDS; under EXPRESSION also single-letter variables,
-                   FORMULA_SYMBOLS, FORMULA_COMMANDS and commas inside brackets
+                   NUMERIC_COMMANDS; under EXPRESSION and LIST also single-letter
+                   variables, FORMULA_SYMBOLS and FORMULA_COMMANDS; under EXPRESSION
+                   also commas inside brackets
     text        := "\\text{" word "}"                 EXPRESSION and LIST only
     scale       := a word of SCALE_WORDS for the task's convention
     unit        := " " a word of UNIT_WORDS for the task's convention
@@ -44,8 +45,14 @@ bracket: `18 +`, `18^`, `18 \\times` and `\\left 18` are refused.
 
 A quantity's value is its number times the scale (`18 thousand` is 18000,
 `2,5 mil` is 2500); the unit and the currency never change it, so `15 %` is
-15. A fraction's value is exact. A `latex`, `text` or list answer has no
-value here and is compared symbolically by the caller.
+15. A fraction's value is exact. A `latex` or `text` answer has no value here
+and is compared symbolically by the caller.
+
+A list answer keeps its elements. The caller compares a list with the gold as
+a multiset of the gold's length: order does not matter, but every value counts
+as often as it is written, so `-1, 5, 5` and `-1, 5, -1` do not equal `-1, 5`.
+A bracketed group with commas (`(-1, 5)`, `[0, 1)`) is a tuple or an interval;
+it belongs to `EXPRESSION` and is outside the grammar under `LIST`.
 """
 
 import re
@@ -158,11 +165,18 @@ class GrammaticalAnswer:
     `text` is what a symbolic comparison should see: the plain value of a
     quantity (no unit, scale applied), or the normalised answer otherwise.
     `value` is the exact rational value of a quantity or fraction, else None.
+    `elements` holds the parsed elements of a `LIST` answer.
     """
 
     form: AnswerForm
     text: str
     value: Fraction | None
+    elements: tuple["GrammaticalAnswer", ...] = ()
+
+    @property
+    def members(self) -> tuple["GrammaticalAnswer", ...]:
+        """The values the answer states: the elements of a list, else the answer itself."""
+        return self.elements if self.form is AnswerForm.LIST else (self,)
 
 
 def decimal_text(value: Fraction) -> str:
@@ -257,18 +271,22 @@ def is_digit(char: str) -> bool:
     return char in ASCII_DIGITS
 
 
-def allowed_token(token: str, depth: int, variables: bool) -> bool:
-    """Whether one LaTeX token belongs to the grammar's `latex` production."""
+def allowed_token(token: str, depth: int, answer_type: AnswerType) -> bool:
+    """Whether one LaTeX token belongs to the grammar's `latex` production.
+
+    A comma inside brackets (`(1, 2)`, `[0, 1)`) is allowed under `EXPRESSION`
+    only: a `LIST` answer writes several values one way, as a bare list.
+    """
     if token.startswith("\\") and token[1:] in NUMERIC_COMMANDS:
         return True
     if is_digit(token[0]) or token in NUMERIC_SYMBOLS:
         return True
-    if not variables:
+    if answer_type is AnswerType.SCALAR:
         return False
     if token.startswith("\\"):
         return token[1:] in FORMULA_COMMANDS
     if token == ",":
-        return depth > 0
+        return depth > 0 and answer_type is AnswerType.EXPRESSION
     return is_variable(token) or token in FORMULA_SYMBOLS
 
 
@@ -366,15 +384,13 @@ def well_formed(tokens: list[str]) -> bool:
     )
 
 
-def read_latex(
-    text: str, convention: NumberConvention, variables: bool
-) -> GrammaticalAnswer | None:
+def read_latex(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     """A LaTeX expression over the allow-listed tokens, or None."""
-    tokens = LATEX_TOKENS[convention].findall(text)
+    tokens = LATEX_TOKENS[spec.locale].findall(text)
     depth = 0
     for token in tokens:
         depth += (token in OPENERS) - (token in CLOSERS)
-        if not allowed_token(token, depth, variables):
+        if not allowed_token(token, depth, spec.answer_type):
             return None
     if not well_formed(tokens):
         return None
@@ -397,7 +413,7 @@ def read_element(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     return (
         read_quantity(text, spec.locale)
         or read_fraction(text, spec.locale)
-        or read_latex(text, spec.locale, variables)
+        or read_latex(text, spec)
         or (read_text(text) if variables else None)
     )
 
@@ -439,4 +455,5 @@ def parse_answer(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     parsed = [element for element in elements if element is not None]
     if len(parsed) == 1:
         return parsed[0]
-    return GrammaticalAnswer(AnswerForm.LIST, ", ".join(e.text for e in parsed), None)
+    text = ", ".join(element.text for element in parsed)
+    return GrammaticalAnswer(AnswerForm.LIST, text, None, tuple(parsed))
