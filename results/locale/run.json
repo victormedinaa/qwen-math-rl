@@ -1,6 +1,6 @@
 {
   "suite": "data/exploit_suite.jsonl",
-  "suite_sha256": "bb672a9ab4f6e71930a7f6993fe5a4fc03cb3f7a3a0f997728f41e61b47178c3",
+  "suite_sha256": "4bba5e57cc9aa15bb3ae6d170e76397f1ba147623fbc16880328e4b5f0f7805c",
   "suite_seeds": [
     0
   ],
@@ -26,8 +26,8 @@
     "policy-en-only": 0
   },
   "math_verify_extra": "antlr4-13-2",
-  "git_sha": "295e5bdc09892a3d357d34dadab0e63c05c44db1",
-  "tracked_files_clean": true,
+  "git_sha": "d79336c6234b12617c597169e36c00d03ab89f55",
+  "tracked_files_clean": false,
   "versions": {
     "math-verify": "0.9.0",
     "latex2sympy2-extended": "1.11.0",
@@ -36,5 +36,5 @@
     "trl": "1.19.0"
   },
   "python": "3.12.3",
-  "wall_seconds": 2.7
+  "wall_seconds": 1.0
 }
