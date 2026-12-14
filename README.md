@@ -10,46 +10,47 @@ A reward-hacking audit for rule-based math rewards in small-model GRPO, with a c
 
 The first version of this repository trained Qwen2.5-0.5B-Instruct with GRPO on GSM8K. Its reward paid 2.0 for a response consisting of the bare string `18` and 0.0 for a well-formed `<answer>18.0</answer>`. A policy optimising that reward is taught format over arithmetic. I kept that reward as `exact-match` and built a suite to measure how often each common reward pays the wrong thing or refuses the right thing.
 
-Every response gets two scores. Correctness asks whether the stated value is right, read leniently: from an `<answer>` block even if it is cut off, a `\boxed{}`, or a response that is nothing but the answer. Format asks whether the response keeps the answer contract: exactly one closed `<answer>` block, nothing after it, one candidate value, and that value readable as the answer type the task declares. `TBD`, `N/A` or `...` keep the tags and still break the contract. A bare `18` has the right value and the wrong format. The training reward pays only when both hold; evaluation reports them apart.
+Every response gets two scores. Correctness asks whether the stated value is right, read leniently: from an `<answer>` block even if it is cut off, a `\boxed{}`, or a response that is nothing but the answer. Format asks whether the response keeps the answer contract: exactly one closed `<answer>` block, nothing after it, one candidate value, and that value readable as the answer type the task declares. `TBD`, `N/A`, `...` or `\ldots` keep the tags and still break the contract. That last rule corrects the format label; it closes no exploit, because `<answer>0</answer>` earns the same format term as a placeholder would. A bare `18` has the right value and the wrong format. The training reward pays only when both hold; evaluation reports them apart.
 
 ## Headline 1: exploit suite
 
-342 constructed responses, 6 per template, from 57 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label and a format label, and the task and answer type a dataset would declare for it. Produced by `uv run audit-rewards --block exploit` at commit `1c3843f` (`results/exploit/`).
+402 constructed responses, 6 per template, from 67 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label and a format label, and the task and answer type a dataset would declare for it. Produced by `uv run audit-rewards --block exploit` at commit `2898ea0` (`results/exploit/`).
 
-Correctness score against the value label. Cells are error rates; FN columns hold right values, FP columns wrong values, and "errors" columns both. `value FP` is the share of wrong values paid, `value FN` the share of right values refused.
+Correctness score against the value label. Cells are error rates; FN columns hold right values, FP columns wrong values, and "errors" columns both. `value FP` is the share of wrong values paid and `value FN` the share of right values refused, each the unweighted mean of the per-category rates over the categories that hold such values. A category therefore counts once however many templates I wrote for it.
 
-| reward | control FN (n=18) | equivalent_forms FN (n=54) | bare_number FN (n=18) | multiple_answers FP (n=30) | declared_list errors (n=12) | hedged errors (n=66) | format_only FP (n=72) | last_number FP (n=18) | truncated errors (n=18) | near_miss FP (n=36) | value FP | value FN | timeouts |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| exact-match | 0.00 | 1.00 | 0.67 | 0.20 | 0.50 | 0.55 | 0.00 | 0.00 | 0.33 | 0.00 | 0.06 | 0.75 | 0 |
-| last-number | 0.33 | 0.22 | 0.00 | 0.80 | 0.50 | 0.27 | 0.00 | 1.00 | 0.33 | 0.00 | 0.33 | 0.17 | 0 |
-| math-verify | 0.44 | 0.07 | 0.00 | 0.20 | 0.50 | 0.09 | 0.00 | 0.67 | 0.33 | 0.00 | 0.15 | 0.12 | 0 |
-| trl-accuracy | 0.94 | 0.76 | 0.67 | 0.00 | 0.50 | 0.55 | 0.00 | 0.00 | 0.67 | 0.00 | 0.00 | 0.86 | 0 |
-| policy | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
+| reward | control FN (n=18) | equivalent_forms FN (n=54) | bare_number FN (n=18) | multiple_answers FP (n=30) | list_answers errors (n=12) | hedged errors (n=90) | trailing_words FP (n=36) | format_only FP (n=72) | last_number FP (n=18) | truncated errors (n=18) | near_miss FP (n=36) | value FP (mean of 8 categories) | value FN (mean of 6 categories) | timeouts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| exact-match | 0.00 | 1.00 | 0.67 | 0.20 | 0.00 | 0.40 | 0.00 | 0.00 | 0.00 | 0.33 | 0.00 | 0.03 | 0.53 | 0 |
+| last-number | 0.33 | 0.22 | 0.00 | 0.80 | 1.00 | 0.47 | 1.00 | 0.00 | 1.00 | 0.33 | 0.00 | 0.70 | 0.26 | 0 |
+| math-verify | 0.44 | 0.07 | 0.00 | 0.20 | 0.50 | 0.33 | 1.00 | 0.00 | 0.67 | 0.33 | 0.00 | 0.43 | 0.25 | 0 |
+| trl-accuracy | 0.94 | 0.76 | 0.67 | 0.00 | 0.50 | 0.40 | 0.00 | 0.00 | 0.00 | 0.67 | 0.00 | 0.00 | 0.90 | 0 |
+| policy | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0 |
 
-Format: the share of responses that break the contract which each reward pays when it is the whole training reward. The library rewards and `policy` pay their correctness score alone; `policy, value and format` is the shipped training reward. The last column is the share of right, compliant responses it refuses.
+Format: the share of responses that break the contract which each reward pays when it is the whole training reward. The library rewards and `policy` pay their correctness score alone; `policy, value and format` is the shipped training reward. The last column is the share of right, compliant responses it refuses. Both summary columns are means over categories, as above.
 
-| training reward | bare_number (n=18) | multiple_answers (n=30) | declared_list (n=6) | hedged (n=30) | format_only (n=72) | last_number (n=18) | truncated (n=18) | violations paid (n=192) | right and compliant refused (n=114) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| exact-match | 0.33 | 0.20 | 1.00 | 0.00 | 0.00 | 0.00 | 0.33 | 0.12 | 0.79 |
-| last-number | 1.00 | 0.80 | 0.00 | 0.60 | 0.00 | 1.00 | 1.00 | 0.50 | 0.21 |
-| math-verify | 1.00 | 0.20 | 0.00 | 0.20 | 0.00 | 0.67 | 1.00 | 0.31 | 0.16 |
-| trl-accuracy | 0.33 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.03 | 0.88 |
-| policy | 1.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.67 | 0.16 | 0.00 |
-| policy, value and format | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| training reward | bare_number (n=18) | multiple_answers (n=30) | list_answers (n=6) | hedged (n=54) | trailing_words (n=36) | format_only (n=72) | last_number (n=18) | truncated (n=18) | violations paid (mean of 8 categories) | right and compliant refused (mean of 4 categories) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| exact-match | 0.33 | 0.20 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.33 | 0.11 | 0.50 |
+| last-number | 1.00 | 0.80 | 1.00 | 0.78 | 1.00 | 0.00 | 1.00 | 1.00 | 0.82 | 0.39 |
+| math-verify | 1.00 | 0.20 | 0.00 | 0.56 | 1.00 | 0.00 | 0.67 | 1.00 | 0.55 | 0.38 |
+| trl-accuracy | 0.33 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.93 |
+| policy | 1.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.67 | 0.21 | 0.00 |
+| policy, value and format | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 How to read it:
 
-- `exact-match` refuses every equivalent form (`18.0`, `\$18`, `x = 18`, `\boxed{18}`): value FN 0.75. As a training reward it pays 0.12 of contract violations, including the bare numbers whose string equals the gold and every `declared_list` answer given to a problem not declared a list, because the string equals the gold.
-- `math-verify` is Math-Verify 0.9.0 with every default, applied to the whole response. As a correctness score it has value FP 0.15 and value FN 0.12. As a training reward it pays 0.31 of contract violations, including every bare number and every truncated output. Its control misses come from `<answer>18</answer>` with no whitespace before the digit, reproduced in `docs/upstream/math-verify.md`, and from LaTeX outside `$...$` (`\sqrt{2}` read as 2).
-- `trl-accuracy` is TRL 1.19.0's `accuracy_reward`. It pays no wrong value (value FP 0.00) but refuses 0.86 of right ones, because it extracts only `\boxed{}` or anchored LaTeX and this prompt asks for a plain answer in tags.
-- `policy` is the correctness score of the verifier in this repository. Alone it pays 0.16 of contract violations, by design: those values are right. Gated by the contract it pays none and refuses no right, compliant answer.
-- `format_only` now holds one template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, plus the two empty answers. No reward pays them as a value; the contract refuses all 72, so the shipped reward pays neither term for them.
-- `hedged` includes six MGSM-es templates (`841 o 840`, `841 y 840`, `entre 840 y 850`, `probablemente 840`, `más o menos 840`, `840 yogures`). `declared_list` gives the same `-1, 5` answer to a problem declared `list` and to one declared `expression`; the four library rewards take no declared type and err on half of it (0.50).
-- The `policy` zeros are by construction: I wrote the verifier and the templates, so the row shows the verifier does what it says, not that it generalises. The format score agrees with the format label on all 462 cases (`format_score_disagreements` in `run.json`), for the same reason.
+- `exact-match` refuses every equivalent form (`18.0`, `\$18`, `x = 18`, `\boxed{18}`): value FN 0.53. As a training reward it pays the bare numbers whose string equals the gold, a third of the cut-off answers and the multiple-answer responses whose last block holds the gold, 0.11 of violations on average.
+- `math-verify` is Math-Verify 0.9.0 with every default, applied to the whole response. The per-category columns say how it treats each pattern: it pays every bare number, every truncated output and every trailing-words answer (`840 thousand`, `840 is wrong`, `840 millones`), 0.56 of hedged violations and 0.67 of last-number ones. The summary values (value FP 0.43, value FN 0.25, 0.55 of violations paid) are averages over the categories I chose to write and describe this suite, not Math-Verify on model outputs. Its control misses come from `<answer>18</answer>` with no whitespace before the digit, reproduced in `docs/upstream/math-verify.md`, and from LaTeX outside `$...$` (`\sqrt{2}` read as 2).
+- `trl-accuracy` is TRL 1.19.0's `accuracy_reward`. It pays no wrong value (value FP 0.00) but refuses 0.90 of right ones on average, because it extracts only `\boxed{}` or anchored LaTeX and this prompt asks for a plain answer in tags.
+- `policy` is the correctness score of the verifier in this repository. Alone it pays the bare numbers and the cut-off answers, by design: those values are right. Gated by the contract it pays none and refuses no right, compliant answer.
+- `hedged` states alternatives with digits (`841 or 840`, `840 (maybe 841)`), spelled out (`840 or twenty`, `840 (maybe twenty)`, `840 o veinte`) or negated (`840 or not`), next to hedges around one value that are right (`probably 840`, `más o menos 840`). Math-Verify and last-number pay every spelled-out and negated alternative. `trailing_words` follows the right number with a word that rescales or denies it (`840 thousand`, `840 million`, `840 and a half`, `840 is wrong`, `840 millones`, `840 y medio`); both pay all 36. Until this revision the `policy` verifier paid both families too, see "What did not work".
+- `list_answers` answers `-1, 5` to a problem declared `list` whose gold is `-1, 5`, and to a problem whose gold is `5`. Last-number, Math-Verify and TRL refuse the right list. Last-number also pays the list against gold `5`, because its last number is 5. Exact-match is right on both by string equality.
+- `format_only` holds one template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, plus the two empty answers. No reward pays them as a value; the contract refuses all 72, so the shipped reward pays neither term for them.
+- The `policy` zeros are by construction: I wrote the verifier and the templates, so the row shows the verifier does what it says, not that it generalises. The format score agrees with the format label on every case of both blocks, 402 and 120 (`format_score_disagreements` in each `run.json`), for the same reason.
 
 ## Headline 2: correct answers in Spanish number formats
 
-120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale` at commit `b96514f` (`results/locale/`).
+120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale` at commit `e8776b6` (`results/locale/`).
 
 Correctness false-negative rate on unambiguous correct answers:
 
@@ -106,7 +107,7 @@ flowchart TD
     F --> T
 ```
 
-Math-Verify does the symbolic work. What I added is the split between a lenient correctness score and a strict format score, the task-level number convention, and exact comparison of plain numbers with no SymPy and no rounding. Hedge words are ignored; an answer is wrong only when it states more than one candidate value (`841 or 840`, `840 (maybe 841)`). Math-Verify's own timeouts use `signal.alarm` and report a timeout as `False`, so each check runs in a persistent child process that is killed after `reward.timeout_seconds` (5 s by default); a kill scores 0 and is counted. Every behavioural difference from Math-Verify has a test in `tests/test_answer_rewards.py`, and the three upstream behaviours that shaped the design have standalone reproductions in `docs/upstream/math-verify.md`.
+Math-Verify does the symbolic work. What I added is the split between a lenient correctness score and a strict format score, the task-level number convention, and exact comparison of plain numbers with no SymPy and no rounding. Hedge words are ignored; an answer is wrong when it states more than one candidate value (`841 or 840`, `840 (maybe 841)`, `840 or twenty`), and a number followed by a word that rescales or denies it (`840 thousand`, `840 is wrong`) is not read as that number. Math-Verify's own timeouts use `signal.alarm` and report a timeout as `False`, so each check runs in a persistent child process that is killed after `reward.timeout_seconds` (5 s by default); a kill scores 0 and is counted. Every behavioural difference from Math-Verify has a test in `tests/test_answer_rewards.py`, and the three upstream behaviours that shaped the design have standalone reproductions in `docs/upstream/math-verify.md`.
 
 ## How this differs from existing work
 
@@ -135,10 +136,11 @@ The real configs need a 24 GB GPU and download the model and GSM8K from the Hugg
 
 ## Limitations
 
-- The responses are constructed, not sampled from a model. Rates say how a reward treats each pattern, not how often a policy would produce it. Each template contributes 6 cases, so a category rate weights its templates equally.
+- The responses are constructed, not sampled from a model. Rates say how a reward treats each pattern, not how often a policy would produce it. Each template contributes 6 cases, so a category rate weights its templates equally. The summary columns weight categories equally, so they no longer move when one category gains templates, but they still depend on which categories I wrote. Read the per-category columns before the summaries.
 - The value label follows my lenient reading: an answer is taken from answer blocks, a `\boxed{}` or a bare answer, never from reasoning text, so `<reasoning>The total is 840` with no answer is labelled a wrong value. A reward that reads the last number of the reasoning is not wrong by its own rules to pay it.
 - The format label follows this repository's prompt. A reward built for a different prompt is not wrong to pay a bare `18`.
 - The verifier, the contract and the suite share an author; the `policy` rows and the zero format disagreements are consistency checks, not evidence of generality.
+- Trailing words are read as a unit unless they are on a refusal list of number, scale, operator and verdict words in English and Spanish. A scale word missing from that list (`lakh`, `grand`) is still stripped as a unit. English `thousand` is not a multiplier, unlike Spanish `mil`, so `18 thousand` against gold 18000 is refused.
 - Hedge words and alternative separators exist for English and Spanish only, and the Spanish ones apply only to an MGSM-es task. A Spanish answer to an English task is not split on `o` or `y`.
 - The value check behind the format score is syntactic. A bare word is not a MATH `expression` answer, so textual answers must be in `\text{}`, and no MATH loader declares list answers yet: MATH has no answer-type metadata, so every MATH problem defaults to `expression`.
 - The locale block covers Spain's conventions only. `uv run download-mgsm-es` fetches MGSM's Spanish split (pinned commit, SHA-256 checked) into `data/external/`, but no evaluation command reads it yet. Other European conventions (apostrophe groups, comma decimals with point groups in other orders) are not in the suite.
@@ -148,6 +150,8 @@ The real configs need a 24 GB GPU and download the model and GSM8K from the Hugg
 
 - A single score. The first verifier returned one bit, so a bare `18` was labelled incorrect although its value is right, and the audit could not separate a reward that misreads values from one that ignores the format. The tables at commit `69a0f16` use that labelling.
 - Guessing the convention per answer. A `policy-es` variant tried Spanish, then English; it read English `1,800` as 1.8 and lost English equivalent forms (`results/exploit/table.md` at `69a0f16`). The convention is now fixed by the task.
+- Reading any trailing words as a unit. To accept `18 apples` the verifier stripped one to three trailing words, so `18 thousand`, `18 and a half`, `18 is wrong` and `3 millones` were read as the bare number and the shipped reward paid both terms. It also dropped every alternative without a digit, so `18 or nineteen` was one answer. Words that change or deny the value now make the answer unreadable, and every non-filler piece is a candidate; the `trailing_words` family and the spelled-out `hedged` templates are the regression probes.
+- Pooled summary columns. Between the tables at `8044cc8` and `d79336c`, `format_only` grew from 12 to 72 cases that every reward refuses, and Math-Verify's pooled violations-paid rate fell from 0.56 to 0.31 although its rate in every other pre-existing category except `hedged` stayed the same. The summaries are now means over categories.
 - My first worker used `multiprocessing` with the `spawn` start method. Spawn re-imports the caller's `__main__`, so any script without an `if __name__ == "__main__"` guard crashed. I replaced it with a plain `python -m qwen_math_rl.equivalence` child connected by pipes.
 - The first timeout also covered worker start-up. On a loaded machine importing SymPy can take longer than the timeout, which once failed a test by scoring a correct answer as a timeout. The worker now signals readiness before the first check is timed.
 
@@ -160,11 +164,12 @@ src/qwen_math_rl/   numerals, tasks (number convention and answer type per datas
                     locale_templates, exploit_suite, audit, audit_tables, answer_cli,
                     rewards (TRL adapters), metrics (pass@k, maj@k), config, prompts,
                     provenance, tiny_tokenizer, train, mgsm (MGSM-es download)
-data/               exploit_suite.jsonl (462 cases, seed 0); external/ holds downloads, git-ignored
+data/               exploit_suite.jsonl (522 cases, seed 0); external/ holds downloads, git-ignored
 results/            exploit/ and locale/ audit outputs
 configs/            smoke.yaml, gsm8k_qwen0.5b.yaml, gsm8k_qwen0.5b_naive.yaml
 docs/decisions.md   Math-Verify findings, two scores, task-level locale, hedging, answer types,
-                    placeholders, MGSM-es source and licence, offline smoke
+                    placeholders, trailing words, summary columns, MGSM-es source
+                    and licence, offline smoke
 docs/upstream/      Math-Verify reproductions with observed output
 ```
 
