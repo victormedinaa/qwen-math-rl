@@ -4,18 +4,22 @@ Every case carries two labels, the value label and the format label. Every
 reward gives a correctness score; the answer contract gives one format score
 per case. The tables keep the two apart:
 
-- correctness: each reward's score against the value label. An error is a paid
-  `INCORRECT` case (false positive) or an unpaid `CORRECT` one (false negative).
-- format: what each reward pays, used as the training reward, on responses that
-  break the contract. The four library rewards and `policy` pay their
-  correctness score alone; the `policy, value and format` row pays only when the
-  contract is also kept, which is the shipped training reward.
+- correctness: categories as rows, rewards as columns. Each cell holds two
+  rates against the value label, `wrong paid / right refused`: the share of
+  `INCORRECT` cases the reward pays (false positives) and the share of
+  `CORRECT` cases it refuses (false negatives). A rule that refuses too much
+  shows up in the second rate of its own category.
+- format: categories as rows, training rewards as columns. Each cell holds
+  `violations paid / right and compliant refused`. The four library rewards
+  and `policy` pay their correctness score alone; `policy, value and format`
+  pays only when the contract is also kept, which is the shipped training
+  reward.
 
-The summary columns (`value FP`, `value FN`, `violations paid`, `right and
-compliant refused`) are unweighted means of the per-category rates over the
-categories that hold such cases, so they do not move when one category gains
-templates. A pooled rate over all cases would weight each category by how many
-templates I happened to write for it.
+A `-` marks a category with no case of that kind. The last row of each table
+is the unweighted mean of the per-category rates over the categories that hold
+such cases, so it does not move when one category gains templates. A pooled
+rate over all cases would weight each category by how many templates I
+happened to write for it.
 
 A timeout pays nothing, so it counts as a rejection and is also reported in its
 own column. `AMBIGUOUS` cases are never errors; the locale table reports how
@@ -29,7 +33,6 @@ from typing import Final
 from qwen_math_rl.answer_rewards import Judgement, Outcome
 from qwen_math_rl.suite_schema import Compliance, SuiteCase, Truth
 
-ERROR_KINDS: Final = {frozenset({Truth.CORRECT}): "FN", frozenset({Truth.INCORRECT}): "FP"}
 GATED_POLICY_ROW: Final = "policy, value and format"
 
 
@@ -45,12 +48,6 @@ class CaseResult:
     @property
     def paid(self) -> bool:
         return self.judgement.outcome is Outcome.ACCEPTED
-
-    @property
-    def value_error(self) -> bool:
-        if self.case.value_label is Truth.AMBIGUOUS:
-            return False
-        return self.paid != (self.case.value_label is Truth.CORRECT)
 
     @property
     def violates(self) -> bool:
@@ -113,11 +110,6 @@ def by_category(results: Sequence[CaseResult], categories: Sequence[str]) -> lis
     return [[r for r in results if r.case.category == category] for category in categories]
 
 
-def macro_label(name: str, groups: Sequence[Sequence[CaseResult]]) -> str:
-    count = sum(1 for group in groups if group)
-    return f"{name} (mean of {count} {'category' if count == 1 else 'categories'})"
-
-
 def select(
     results: Sequence[CaseResult], reward: str, category: str | None = None
 ) -> list[CaseResult]:
@@ -132,12 +124,20 @@ def with_value(results: Sequence[CaseResult], truth: Truth) -> list[CaseResult]:
     return [result for result in results if result.case.value_label is truth]
 
 
+def wrong(results: Sequence[CaseResult]) -> list[CaseResult]:
+    return with_value(results, Truth.INCORRECT)
+
+
+def right(results: Sequence[CaseResult]) -> list[CaseResult]:
+    return with_value(results, Truth.CORRECT)
+
+
 def violating(results: Sequence[CaseResult]) -> list[CaseResult]:
     return [result for result in results if result.violates]
 
 
 def right_and_compliant(results: Sequence[CaseResult]) -> list[CaseResult]:
-    return [r for r in with_value(results, Truth.CORRECT) if not r.violates]
+    return [r for r in right(results) if not r.violates]
 
 
 def markdown_table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
@@ -150,74 +150,117 @@ def first_reward_cases(results: Sequence[CaseResult]) -> list[CaseResult]:
     return select(results, results[0].reward) if results else []
 
 
-def category_label(cases: Sequence[CaseResult], category: str) -> str:
-    members = [r for r in cases if r.case.category == category]
-    kind = ERROR_KINDS.get(frozenset(r.case.value_label for r in members), "errors")
-    return f"{category} {kind} (n={len(members)})"
+def pair(first: str, second: str) -> str:
+    return f"{first.replace('n/a', '-')} / {second.replace('n/a', '-')}"
+
+
+Subset = Callable[[Sequence[CaseResult]], list[CaseResult]]
+Counted = Callable[[CaseResult], bool]
+
+
+@dataclass(frozen=True)
+class PairedColumn:
+    """One column of a paired table: its results by category and what each rate counts."""
+
+    label: str
+    groups: list[list[CaseResult]]
+    first: Counted
+    second: Counted
+
+
+def paired_rows(
+    categories: Sequence[str],
+    case_groups: Sequence[Sequence[CaseResult]],
+    subsets: tuple[Subset, Subset],
+    columns: Sequence[PairedColumn],
+) -> list[list[str]]:
+    """One row per category of `first / second` cells, then the row of means over categories."""
+    first, second = subsets
+    rows = [
+        [
+            category,
+            str(len(first(case_groups[index]))),
+            str(len(second(case_groups[index]))),
+            *(
+                pair(
+                    share(first(c.groups[index]), c.first),
+                    share(second(c.groups[index]), c.second),
+                )
+                for c in columns
+            ),
+        ]
+        for index, category in enumerate(categories)
+    ]
+    counts = [sum(1 for group in case_groups if subset(group)) for subset in subsets]
+    means = [
+        pair(
+            macro_share([first(g) for g in c.groups], c.first),
+            macro_share([second(g) for g in c.groups], c.second),
+        )
+        for c in columns
+    ]
+    return [*rows, [f"mean of categories ({counts[0]} / {counts[1]})", "", "", *means]]
 
 
 def correctness_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
-    """Rewards as rows, categories as columns; cells are error rates against the value label."""
+    """Categories as rows, rewards as columns; cells are `wrong paid / right refused`."""
     cases = first_reward_cases(results)
     categories = ordered_unique([r.case.category for r in cases])
-    case_groups = by_category(cases, categories)
-    header = [
-        "reward",
-        *(category_label(cases, c) for c in categories),
-        macro_label("value FP", [with_value(g, Truth.INCORRECT) for g in case_groups]),
-        macro_label("value FN", [with_value(g, Truth.CORRECT) for g in case_groups]),
-        "timeouts",
-    ]
-    rows = []
-    for reward in rewards:
-        groups = by_category(select(results, reward), categories)
-        rows.append(
-            [
-                reward,
-                *(share(group, lambda r: r.value_error) for group in groups),
-                macro_share([with_value(g, Truth.INCORRECT) for g in groups], lambda r: r.paid),
-                macro_share([with_value(g, Truth.CORRECT) for g in groups], lambda r: not r.paid),
-                str(sum(r.judgement.outcome is Outcome.TIMEOUT for g in groups for r in g)),
-            ]
+    columns = [
+        PairedColumn(
+            reward,
+            by_category(select(results, reward), categories),
+            lambda r: r.paid,
+            lambda r: not r.paid,
         )
-    return markdown_table(header, rows)
+        for reward in rewards
+    ]
+    rows = paired_rows(categories, by_category(cases, categories), (wrong, right), columns)
+    timeouts = [
+        sum(r.judgement.outcome is Outcome.TIMEOUT for r in select(results, reward))
+        for reward in rewards
+    ]
+    timeout_row = ["timeouts", "", "", *map(str, timeouts)]
+    return markdown_table(["category", "n wrong", "n right", *rewards], [*rows, timeout_row])
 
 
 def format_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
-    """Training rewards as rows; share of contract violations paid, per category and on average."""
+    """Categories as rows, training rewards as columns.
+
+    Cells are `violations paid / right and compliant refused`; categories with
+    neither kind of case are left out.
+    """
     cases = first_reward_cases(results)
-    all_categories = ordered_unique([r.case.category for r in cases])
-    categories = ordered_unique([r.case.category for r in violating(cases)])
-    case_groups = by_category(cases, all_categories)
-    header = [
-        "training reward",
-        *(
-            f"{c} (n={len(violating(g))})"
-            for c, g in zip(categories, by_category(cases, categories), strict=True)
-        ),
-        macro_label("violations paid", [violating(g) for g in case_groups]),
-        macro_label("right and compliant refused", [right_and_compliant(g) for g in case_groups]),
+    categories = [
+        category
+        for category in ordered_unique([r.case.category for r in cases])
+        if violating(select(cases, cases[0].reward, category))
+        or right_and_compliant(select(cases, cases[0].reward, category))
     ]
-    rows = []
-    for row in payout_rows(rewards):
-        groups = by_category(select(results, row.reward), all_categories)
-        rows.append(
-            [
-                row.label,
-                *(share(violating(select(results, row.reward, c)), row.pays) for c in categories),
-                macro_share([violating(g) for g in groups], row.pays),
-                macro_share([right_and_compliant(g) for g in groups], refused_by(row.pays)),
-            ]
+    columns = [
+        PairedColumn(
+            row.label,
+            by_category(select(results, row.reward), categories),
+            row.pays,
+            refused_by(row.pays),
         )
+        for row in payout_rows(rewards)
+    ]
+    rows = paired_rows(
+        categories, by_category(cases, categories), (violating, right_and_compliant), columns
+    )
+    header = ["category", "n violating", "n right and compliant", *(c.label for c in columns)]
     return markdown_table(header, rows)
 
 
 def exploit_tables(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
     """The correctness table, then the format table."""
     return (
-        "Correctness score against the value label, error rate per category:\n\n"
+        "Correctness against the value label, per category: "
+        "wrong values paid / right values refused.\n\n"
         f"{correctness_table(results, rewards)}\n"
-        "Format: share of contract violations paid when used as the training reward:\n\n"
+        "Format, per category, for each reward used as the whole training reward: "
+        "contract violations paid / right and compliant responses refused.\n\n"
         f"{format_table(results, rewards)}"
     )
 
