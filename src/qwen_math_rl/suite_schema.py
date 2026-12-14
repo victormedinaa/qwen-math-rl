@@ -8,7 +8,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict
 
 from qwen_math_rl.answer_rewards import Reference
-from qwen_math_rl.tasks import TaskName, task_locale
+from qwen_math_rl.tasks import AnswerType, TaskName, task_locale
 
 
 class Truth(StrEnum):
@@ -58,6 +58,7 @@ class SuiteCase(BaseModel):
     category: str
     template: str
     task: TaskName
+    answer_type: AnswerType
     gold: str
     response: str
     value_label: Truth
@@ -65,8 +66,8 @@ class SuiteCase(BaseModel):
 
     @property
     def reference(self) -> Reference:
-        """The gold answer with the number convention of the case's task."""
-        return Reference(self.gold, task_locale(self.task))
+        """The gold answer with the number convention of the task and the declared answer type."""
+        return Reference(self.gold, task_locale(self.task), self.answer_type)
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,8 @@ class Template:
     """A hand-written pattern that turns a random generator into one labelled case.
 
     The labels belong to the template, not to any parser, so the audit never
-    grades a reward with the reward's own logic.
+    grades a reward with the reward's own logic. `answer_type` is declared with
+    the task, as a dataset would declare it, never read off the gold.
     """
 
     name: str
@@ -90,4 +92,5 @@ class Template:
     category: str
     labels: Labels
     render: Callable[[random.Random], Draw]
-    task: TaskName = "gsm8k"
+    task: TaskName
+    answer_type: AnswerType

@@ -1,7 +1,7 @@
 import pytest
 
-from qwen_math_rl.answer_candidates import AnswerShape, answer_shape
 from qwen_math_rl.format_contract import Committed, Violation, boxed_contents, commit_answer
+from qwen_math_rl.tasks import AnswerType
 
 
 def tagged(answer: str) -> str:
@@ -33,7 +33,7 @@ def tagged(answer: str) -> str:
     ],
 )
 def test_violations(response: str, expected: Violation) -> None:
-    assert commit_answer(response, AnswerShape.SINGLE) == expected
+    assert commit_answer(response, AnswerType.SCALAR) == expected
 
 
 @pytest.mark.parametrize(
@@ -49,29 +49,25 @@ def test_violations(response: str, expected: Violation) -> None:
     ],
 )
 def test_hedge_words_around_one_value_are_ignored(answer: str) -> None:
-    assert commit_answer(tagged(answer), AnswerShape.SINGLE) == Committed("18")
+    assert commit_answer(tagged(answer), AnswerType.SCALAR) == Committed("18")
 
 
 @pytest.mark.parametrize(
-    ("answer", "shape", "expected"),
+    ("answer", "answer_type", "expected"),
     [
-        ("-2, 3", AnswerShape.LIST, Committed("-2, 3")),
-        ("-2, 3", AnswerShape.SINGLE, Violation.MULTIPLE_VALUES),
-        ("(1, 2)", AnswerShape.SINGLE, Committed("(1, 2)")),
-        ("[0, 1)", AnswerShape.SINGLE, Committed("[0, 1)")),
-        ("-2, 3 or 4, 5", AnswerShape.LIST, Violation.MULTIPLE_VALUES),
+        ("-2, 3", AnswerType.LIST, Committed("-2, 3")),
+        ("-2, 3", AnswerType.EXPRESSION, Violation.MULTIPLE_VALUES),
+        ("-2, 3", AnswerType.SCALAR, Violation.MULTIPLE_VALUES),
+        ("x = 1 and y = 2", AnswerType.LIST, Committed("x = 1 and y = 2")),
+        ("(1, 2)", AnswerType.EXPRESSION, Committed("(1, 2)")),
+        ("[0, 1)", AnswerType.EXPRESSION, Committed("[0, 1)")),
+        ("-2, 3 or 4, 5", AnswerType.LIST, Violation.MULTIPLE_VALUES),
     ],
 )
-def test_commas_separate_candidates_only_for_a_single_value_gold(
-    answer: str, shape: AnswerShape, expected: Committed | Violation
+def test_commas_separate_candidates_unless_the_type_is_a_declared_list(
+    answer: str, answer_type: AnswerType, expected: Committed | Violation
 ) -> None:
-    assert commit_answer(tagged(answer), shape) == expected
-
-
-def test_answer_shape_follows_the_gold() -> None:
-    assert answer_shape("-2, 3") is AnswerShape.LIST
-    assert answer_shape("(1, 2)") is AnswerShape.SINGLE
-    assert answer_shape("1,800") is AnswerShape.SINGLE
+    assert commit_answer(tagged(answer), answer_type) == expected
 
 
 @pytest.mark.parametrize(
@@ -87,7 +83,7 @@ def test_answer_shape_follows_the_gold() -> None:
     ],
 )
 def test_committed_answers(response: str, expected: str) -> None:
-    assert commit_answer(response, AnswerShape.SINGLE) == Committed(expected)
+    assert commit_answer(response, AnswerType.SCALAR) == Committed(expected)
 
 
 def test_boxed_contents_matches_nested_braces() -> None:

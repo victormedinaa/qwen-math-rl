@@ -18,10 +18,10 @@ from typing import Final, Literal, Protocol, get_args
 
 from trl.rewards import accuracy_reward
 
-from qwen_math_rl.answer_candidates import answer_shape
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.lenient_answer import lenient_candidates
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
+from qwen_math_rl.tasks import AnswerType
 
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
 REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
@@ -33,16 +33,17 @@ GOLD_CONVENTION: Final = NumberConvention.EN
 
 @dataclass(frozen=True)
 class Reference:
-    """The gold answer of one problem and the number convention of its task.
+    """The gold answer of one problem with what its task data says about answers.
 
     Gold strings are written as datasets write them (`1800`, `0.75`,
     `\\frac{3}{4}`) and are always read under English conventions. `locale`
-    says how the model's answer is read; it comes from the task, see
-    `qwen_math_rl.tasks`.
+    says how the model's answer is read and `answer_type` whether it may list
+    several values; both come from the task data, see `qwen_math_rl.tasks`.
     """
 
     gold: str
     locale: NumberConvention
+    answer_type: AnswerType
 
 
 class Outcome(StrEnum):
@@ -163,7 +164,7 @@ class PolicyVerifier:
         self.worker = worker
 
     def judge(self, response: str, reference: Reference) -> Judgement:
-        candidates = lenient_candidates(response, answer_shape(reference.gold))
+        candidates = lenient_candidates(response, reference.answer_type)
         if not candidates:
             return rejected("no stated answer")
         if len(candidates) > 1:

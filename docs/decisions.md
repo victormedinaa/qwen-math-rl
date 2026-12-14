@@ -64,6 +64,16 @@ Consequence: an English task rejects `1,5` and a Spanish task rejects `0.5` and 
 
 Context: the first policy rejected any answer containing a hedge word (`probably`, `about`, `?`), so `probably 840` scored 0 when 840 was right.
 
-Choice: a hedged answer is wrong only when it states more than one candidate value. Hedge words are removed; `841 or 840`, `840 (maybe 841)`, `17, 18` and `17; 18` still state two values and are rejected. A comma or `and` separates candidates only when the gold is a single value, so a MATH list answer such as `-2, 3` is one answer to a list gold. The rules live in `qwen_math_rl.answer_candidates`.
+Choice: a hedged answer is wrong only when it states more than one candidate value. Hedge words are removed; `841 or 840`, `840 (maybe 841)`, `17, 18` and `17; 18` still state two values and are rejected. A comma or `and` separates candidates unless the task data declares the answer a list (see the answer type below). The rules live in `qwen_math_rl.answer_candidates`.
 
 Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite. The hedge and separator vocabulary is English.
+
+## Answer type is declared by the task data
+
+Context: commas inside an answer separate candidate values, except in a list answer such as MATH's `-2, 3`. The first version decided this from the gold: a gold with a top-level `, ` allowed commas. That lets the data's spelling change the contract, and a scalar gold written `1, 800` would open the door to two-value hedges.
+
+Options: infer from the gold; declare a type per problem; one rule for all tasks.
+
+Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values; a list, tuple or set). Only `list` lets a top-level comma or `and` sit inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
+
+Consequence: a MATH problem whose answer is a list is scored as two values, both for correctness and format, until a loader declares it `list`. The suite's `declared_list` category shows both sides: the same `-1, 5` answer is right and compliant when declared `list`, and two values when declared `expression`.

@@ -3,17 +3,16 @@
 import argparse
 import sys
 
-from qwen_math_rl.answer_candidates import answer_shape
 from qwen_math_rl.answer_rewards import REWARD_NAMES, Reference, build_answer_reward
 from qwen_math_rl.audit import DEFAULT_TIMEOUT_SECONDS
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.format_contract import Violation, commit_answer
-from qwen_math_rl.tasks import TASK_LOCALES, task_locale
+from qwen_math_rl.tasks import TASK_LOCALES, AnswerType, default_answer_type, task_locale
 
 
-def format_line(response: str, gold: str) -> str:
+def format_line(response: str, answer_type: AnswerType) -> str:
     """One output line with the format score and the contract rule broken, if any."""
-    contract = commit_answer(response, answer_shape(gold))
+    contract = commit_answer(response, answer_type)
     if isinstance(contract, Violation):
         return f"{'format':<13} {'violated':<9} {contract.value}\n"
     return f"{'format':<13} {'compliant':<9} answer contract kept\n"
@@ -34,14 +33,22 @@ def main(argv: list[str] | None = None) -> None:
         help="Dataset the problem comes from; it fixes the number convention (mgsm-es: Spanish).",
     )
     parser.add_argument(
+        "--answer-type",
+        choices=[kind.value for kind in AnswerType],
+        default=None,
+        help="Declared answer type; only list allows commas (default: the task's, scalar or "
+        "expression for math).",
+    )
+    parser.add_argument(
         "--rewards", nargs="+", choices=REWARD_NAMES, default=list(REWARD_NAMES), help="Rewards."
     )
     parser.add_argument(
         "--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS, help="Math-Verify seconds."
     )
     args = parser.parse_args(argv)
-    reference = Reference(args.gold, task_locale(args.task))
-    sys.stdout.write(format_line(args.response, args.gold))
+    answer_type = AnswerType(args.answer_type or default_answer_type(args.task))
+    reference = Reference(args.gold, task_locale(args.task), answer_type)
+    sys.stdout.write(format_line(args.response, answer_type))
     with MathVerifyWorker(args.timeout) as worker:
         for name in args.rewards:
             judgement = build_answer_reward(name, worker).judge(args.response, reference)

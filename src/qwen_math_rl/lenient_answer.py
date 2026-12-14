@@ -18,8 +18,9 @@ once.
 import re
 from typing import Final
 
-from qwen_math_rl.answer_candidates import AnswerShape, answer_candidates
+from qwen_math_rl.answer_candidates import answer_candidates
 from qwen_math_rl.format_contract import ANSWER_PHRASE, CLOSE_TAG, OPEN_TAG, boxed_contents
+from qwen_math_rl.tasks import AnswerType
 
 PARTIAL_CLOSING_TAG: Final = re.compile(r"\s*</?[A-Za-z]*$")
 REASONING_BLOCK: Final = re.compile(r"<reasoning>.*?</reasoning>", re.DOTALL)
@@ -43,17 +44,19 @@ def answer_sources(response: str) -> list[str]:
     return [] if TAG.search(bare) else [bare]
 
 
-def source_candidates(source: str, shape: AnswerShape) -> list[str]:
+def source_candidates(source: str, answer_type: AnswerType) -> list[str]:
     """Candidates of one source after removing an answer phrase and unwrapping `\\boxed{}`."""
     text = ANSWER_PHRASE.sub("", source.strip())
     boxed = boxed_contents(text)
     if boxed is None:
         return []
     parts = boxed or [text]
-    return [candidate for part in parts for candidate in answer_candidates(part, shape)]
+    return [candidate for part in parts for candidate in answer_candidates(part, answer_type)]
 
 
-def lenient_candidates(response: str, shape: AnswerShape) -> list[str]:
+def lenient_candidates(response: str, answer_type: AnswerType) -> list[str]:
     """Distinct candidate values the response states, in order of appearance."""
-    found = [c for source in answer_sources(response) for c in source_candidates(source, shape)]
+    found = [
+        c for source in answer_sources(response) for c in source_candidates(source, answer_type)
+    ]
     return list(dict.fromkeys(found))

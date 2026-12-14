@@ -5,6 +5,7 @@ from typing import Final
 from datasets import Dataset, load_dataset
 
 from qwen_math_rl.config import DataConfig
+from qwen_math_rl.tasks import default_answer_type
 
 SYSTEM_PROMPT: Final = (
     "Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>"
@@ -34,7 +35,11 @@ def gsm8k_final_answer(solution: str) -> str:
 
 
 def build_dataset(config: DataConfig) -> Dataset:
-    """Return a dataset with `prompt` (chat messages) and `answer` (string) columns."""
+    """Return a dataset with `prompt` (chat messages), `answer` and `answer_type` columns.
+
+    Every GSM8K and synthetic answer is an integer, so `answer_type` is the
+    task default, `scalar`, on every row; the reward functions read the column.
+    """
     if config.source == "synthetic":
         rows = [(f"What is {i} + {i + 1}?", str(2 * i + 1)) for i in range(SYNTHETIC_SIZE)]
     else:
@@ -46,5 +51,6 @@ def build_dataset(config: DataConfig) -> Dataset:
         {
             "prompt": [build_messages(question) for question, _ in rows],
             "answer": [answer for _, answer in rows],
+            "answer_type": [default_answer_type(config.source).value] * len(rows),
         }
     )

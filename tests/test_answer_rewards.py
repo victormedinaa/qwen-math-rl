@@ -11,12 +11,17 @@ from qwen_math_rl.answer_rewards import (
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.rewards import keeps_contract
+from qwen_math_rl.tasks import AnswerType
 
 EN, ES = NumberConvention.EN, NumberConvention.ES
 
 
+def answer_type(gold: str) -> AnswerType:
+    return AnswerType.EXPRESSION if "\\" in gold else AnswerType.SCALAR
+
+
 def english(gold: str) -> Reference:
-    return Reference(gold, EN)
+    return Reference(gold, EN, answer_type(gold))
 
 
 def tagged(answer: str) -> str:
@@ -81,7 +86,7 @@ def test_policy_correctness_and_format_scores(
 ) -> None:
     judgement = build_answer_reward("policy", worker).judge(response, english(gold))
     assert (judgement.outcome is Outcome.ACCEPTED) is value_right, judgement.reason
-    assert keeps_contract(response, gold) is format_kept
+    assert keeps_contract(response, answer_type(gold)) is format_kept
 
 
 def test_table_has_at_least_forty_cases() -> None:
@@ -163,7 +168,10 @@ def test_task_locale_alone_decides_the_reading(
     in_spanish_task: Outcome,
 ) -> None:
     policy = build_answer_reward("policy", worker)
-    outcomes = tuple(policy.judge(tagged(answer), Reference(gold, loc)).outcome for loc in (EN, ES))
+    outcomes = tuple(
+        policy.judge(tagged(answer), Reference(gold, loc, AnswerType.SCALAR)).outcome
+        for loc in (EN, ES)
+    )
     assert outcomes == (in_english_task, in_spanish_task)
 
 
