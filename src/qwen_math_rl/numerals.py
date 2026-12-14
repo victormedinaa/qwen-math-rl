@@ -6,6 +6,13 @@ Both accept groups separated by an ASCII space, a no-break space (U+00A0), a
 narrow no-break space (U+202F) or a thin space (U+2009). Some strings are valid
 under both conventions with different values (`1.000`, `1,500`), so a string is
 always read under exactly one convention, chosen by the caller from the task.
+
+Up to three trailing words are read as a unit (`18 apples`, `18 km per hour`)
+unless one of them could change the value or deny it: a number or scale word
+(`nineteen`, `thousand`, `dozen`, `half`, `millones`, `medio`, `pico`), an
+operator or connective (`and`, `minus`, `y`, `menos`) or a verdict (`not`,
+`wrong`, `incorrecto`). Such an answer is not a plain number, so `18 thousand`
+is never read as 18.
 """
 
 import re
@@ -28,10 +35,24 @@ LATEX_TEXT: Final = re.compile(r"\\(?:text|mathrm|textrm|mbox)\s*\{([^{}]*)\}")
 MATH_DELIMITERS: Final = re.compile(r"^\$(.*)\$$|^\\\((.*)\\\)$", re.DOTALL)
 CURRENCY_PREFIX: Final = re.compile(r"^(?:\\\$|\$|€|£)\s*")
 CURRENCY_SUFFIX: Final = re.compile(r"\s*(?:€|\\\$|\$)$")
-PERCENT_SUFFIX: Final = re.compile(r"\s*(?:\\%|%)$")
+PERCENT_SUFFIX: Final = re.compile(
+    r"(?:\s*(?:\\%|%)|\s+(?:per\s*cent|por\s+ciento))$", re.IGNORECASE
+)
 ASSIGNMENT_PREFIX: Final = re.compile(r"^[A-Za-z]\s*=\s*")
 SPANISH_THOUSANDS_WORD: Final = re.compile(r"\s+mil$", re.IGNORECASE)
 TRAILING_UNIT_WORDS: Final = re.compile(r"(?:\s+[A-Za-z]+){1,3}$")
+VALUE_CHANGING_WORD: Final = re.compile(
+    r"zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|"
+    r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|"
+    r"\w+illions?|dozens?|half|halves|quarters?|thirds?|point|"
+    r"and|or|plus|minus|times|over|squared|cubed|not|no|wrong|incorrect|false|is|"
+    r"cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|"
+    r"catorce|quince|dieci\w+|veint\w+|treinta|cuarenta|cincuenta|sesenta|setenta|"
+    r"ochenta|noventa|cien|cientos?|\w+cientos|\w+cientas|\w+illones|millardos?|"
+    r"docenas?|medio|media|cuartos?|tercios?|pico|coma|y|o|u|e|mas|menos|"
+    r"incorrect[oa]|mal|fals[oa]|es",
+    re.IGNORECASE,
+)
 NUMBER_LIKE: Final = re.compile(r"^[+-]?[\d.,\s]*\d[\d.,\s]*$")
 GRAMMARS: Final = {
     NumberConvention.EN: re.compile(
@@ -89,10 +110,10 @@ def read_with_convention(text: str, convention: NumberConvention) -> Decimal | N
     direct = read_number(text, convention)
     if direct is not None:
         return direct
-    without_units = TRAILING_UNIT_WORDS.sub("", text)
-    if without_units == text:
+    units = TRAILING_UNIT_WORDS.search(text)
+    if units is None or any(map(VALUE_CHANGING_WORD.fullmatch, units[0].split())):
         return None
-    return read_number(without_units, convention)
+    return read_number(text[: units.start()], convention)
 
 
 def parse_plain_number(text: str, convention: NumberConvention) -> Decimal | None:
