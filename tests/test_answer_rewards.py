@@ -46,7 +46,7 @@ VERIFIER_TABLE = [
     ("1800", tagged("1 800"), True, True),
     ("1800", tagged("1\\,800"), True, True),
     ("-5", tagged("-5"), True, True),
-    ("0.5", tagged(".5"), False, True),
+    ("0.5", tagged(".5"), False, False),
     ("0.5", tagged("0.50"), True, True),
     ("15", tagged("15%"), True, True),
     ("\\frac{3}{4}", tagged("0.75"), True, True),
@@ -62,7 +62,7 @@ VERIFIER_TABLE = [
     ("18", tagged("-18"), False, True),
     ("18", tagged("18.5"), False, True),
     ("18", tagged("18.0000001"), False, True),
-    ("18", tagged("eighteen"), False, True),
+    ("18", tagged("eighteen"), False, False),
     ("18", tagged("18 and 20"), False, False),
     ("18", tagged("17, 18"), False, False),
     ("18", tagged("17; 18"), False, False),
@@ -76,7 +76,7 @@ VERIFIER_TABLE = [
     ("18", tagged("18") + "\nActually 19", True, False),
     ("18", "<reasoning>\nwork\n</reasoning>\n<answer>\n18", True, False),
     ("18", tagged("\\boxed{18"), False, False),
-    ("18", tagged("{{{"), False, True),
+    ("18", tagged("{{{"), False, False),
 ]
 
 

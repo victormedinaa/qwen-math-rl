@@ -2,8 +2,9 @@
 
 A response complies when it contains exactly one closed `<answer>...</answer>`
 block, nothing but whitespace follows it, and the block states one candidate
-value (see `answer_candidates`; hedge words are ignored). A single
-`\\boxed{...}` inside the block is unwrapped. Anything else is a `Violation`.
+value (see `answer_candidates`; hedge words are ignored) of the type the task
+declares (see `answer_values`; `TBD`, `N/A` and other placeholders are not
+values). A single `\\boxed{...}` inside the block is unwrapped. Anything else is a `Violation`.
 The contract says nothing about whether the value is right; that is the
 correctness score, see `lenient_answer` and `answer_rewards`.
 """
@@ -14,6 +15,7 @@ from enum import StrEnum
 from typing import Final
 
 from qwen_math_rl.answer_candidates import answer_candidates
+from qwen_math_rl.answer_values import states_a_value
 from qwen_math_rl.tasks import AnswerSpec
 
 OPEN_TAG: Final = "<answer>"
@@ -34,6 +36,7 @@ class Violation(StrEnum):
     MALFORMED_BOXED = "unbalanced \\boxed{}"
     MULTIPLE_BOXED = "more than one \\boxed{}"
     MULTIPLE_VALUES = "more than one candidate value"
+    NOT_A_VALUE = "placeholder or not a value of the declared answer type"
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,8 @@ def unwrap_answer(content: str, spec: AnswerSpec) -> str | Violation:
         return Violation.EMPTY_ANSWER
     if len(candidates) > 1:
         return Violation.MULTIPLE_VALUES
+    if not states_a_value(candidates[0], spec):
+        return Violation.NOT_A_VALUE
     return candidates[0]
 
 

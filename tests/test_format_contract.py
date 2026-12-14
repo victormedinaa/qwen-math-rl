@@ -94,3 +94,63 @@ def test_boxed_contents_matches_nested_braces() -> None:
     assert boxed_contents("a \\boxed{{1}{2}} b \\boxed{3}") == ["{1}{2}", "3"]
     assert boxed_contents("no box") == []
     assert boxed_contents("\\boxed{{1}") is None
+
+
+PLACEHOLDERS = [
+    "TBD",
+    "tbd",
+    "N/A",
+    "n/a",
+    "NA",
+    "...",
+    "…",
+    "[final answer]",
+    "\\text{TBD}",
+    "TBD.",
+]
+
+
+@pytest.mark.parametrize("placeholder", PLACEHOLDERS)
+@pytest.mark.parametrize("answer_type", list(AnswerType))
+@pytest.mark.parametrize("wrap", ["{}", "\\boxed{{{}}}", "The answer is {}"])
+def test_placeholders_are_not_values(placeholder: str, answer_type: AnswerType, wrap: str) -> None:
+    response = tagged(wrap.format(placeholder))
+    assert commit_answer(response, AnswerSpec(EN, answer_type)) is Violation.NOT_A_VALUE
+
+
+@pytest.mark.parametrize("answer", ["", "\\boxed{}", "?"])
+def test_empty_answers_break_the_contract(answer: str) -> None:
+    assert commit_answer(tagged(answer), SCALAR) is Violation.EMPTY_ANSWER
+
+
+ES = NumberConvention.ES
+
+
+@pytest.mark.parametrize(
+    ("answer", "spec", "kept"),
+    [
+        ("1,800", SCALAR, True),
+        ("1,5", SCALAR, False),
+        ("1,5", AnswerSpec(ES, AnswerType.SCALAR), True),
+        ("0.5", AnswerSpec(ES, AnswerType.SCALAR), False),
+        ("2,5 mil", AnswerSpec(ES, AnswerType.SCALAR), True),
+        ("18 dollars", SCALAR, True),
+        ("\\frac{36}{2}", SCALAR, True),
+        ("36/2", SCALAR, True),
+        ("eighteen", SCALAR, False),
+        ("see the reasoning above", SCALAR, False),
+        ("\\sqrt{2}", AnswerSpec(EN, AnswerType.EXPRESSION), True),
+        ("x", AnswerSpec(EN, AnswerType.EXPRESSION), True),
+        ("a+b", AnswerSpec(EN, AnswerType.EXPRESSION), True),
+        ("\\text{Monday}", AnswerSpec(EN, AnswerType.EXPRESSION), True),
+        ("even", AnswerSpec(EN, AnswerType.EXPRESSION), False),
+        ("-1, 5", AnswerSpec(EN, AnswerType.LIST), True),
+        ("1, TBD", AnswerSpec(EN, AnswerType.LIST), False),
+    ],
+)
+def test_answer_must_read_as_a_value_of_the_declared_type(
+    answer: str, spec: AnswerSpec, kept: bool
+) -> None:
+    contract = commit_answer(tagged(answer), spec)
+    assert (contract is not Violation.NOT_A_VALUE) is kept, contract
+    assert isinstance(contract, Committed) is kept, contract
