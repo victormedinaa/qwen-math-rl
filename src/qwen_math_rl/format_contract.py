@@ -21,7 +21,16 @@ from qwen_math_rl.tasks import AnswerSpec
 OPEN_TAG: Final = "<answer>"
 CLOSE_TAG: Final = "</answer>"
 BOXED: Final = "\\boxed"
-ANSWER_PHRASE: Final = re.compile(r"^(?:the\s+)?(?:final\s+)?answer(?:\s+is)?\s*:?\s*", re.I)
+ANSWER_PHRASE: Final = re.compile(
+    r"^(?:(?:the\s+)?(?:final\s+)?answer(?:\s+is)?|(?:la\s+)?respuesta(?:\s+final)?(?:\s+es)?)"
+    r"\s*:?\s*",
+    re.IGNORECASE,
+)
+TRAILING_ANSWER_PHRASE: Final = re.compile(
+    r"\s*,?\s+(?:is\s+(?:the\s+(?:final\s+)?answer|correct|right)|"
+    r"es\s+(?:la\s+respuesta(?:\s+final)?|correct[oa]))\s*\.?$",
+    re.IGNORECASE,
+)
 
 
 class Violation(StrEnum):
@@ -66,6 +75,16 @@ def boxed_contents(text: str) -> list[str] | None:
     return contents
 
 
+def without_answer_phrases(text: str) -> str:
+    """Remove a leading `The answer is` or `La respuesta es` and a trailing `is the answer`.
+
+    The trailing forms are `is the answer`, `is the final answer`, `is correct`,
+    `is right`, `es la respuesta` and `es correcto`; `18 is not the answer`
+    keeps its words and is refused as a verdict.
+    """
+    return TRAILING_ANSWER_PHRASE.sub("", ANSWER_PHRASE.sub("", text.strip())).strip()
+
+
 def answer_block(response: str) -> str | Violation:
     """Return the raw content of the single, closed, final `<answer>` block."""
     if not response.strip():
@@ -85,7 +104,7 @@ def answer_block(response: str) -> str | Violation:
 
 def unwrap_answer(content: str, spec: AnswerSpec) -> str | Violation:
     """Strip an answer phrase, a single `\\boxed{}` and hedge words; return the one value."""
-    content = ANSWER_PHRASE.sub("", content).strip()
+    content = without_answer_phrases(content)
     boxed = boxed_contents(content)
     if boxed is None:
         return Violation.MALFORMED_BOXED
