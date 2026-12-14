@@ -186,7 +186,9 @@ RIGHT_BUT_UNGRAMMATICAL = [
 ]
 
 
-@pytest.mark.parametrize("answer", ["[18, 19]", "18 | 19", "\\{18, 19\\}", "18, 19", "18; 19"])
+@pytest.mark.parametrize(
+    "answer", ["[18, 19]", "18 | 19", "\\{18, 19\\}", "18, 19", "18; 19", "841\n840"]
+)
 def test_two_values_are_outside_the_scalar_grammar(answer: str) -> None:
     assert parse_answer(answer, scalar(EN)) is None
 

@@ -12,7 +12,6 @@ become a reward: `rewards` and `answer_rewards` do not import it, and a test
 checks that.
 """
 
-import re
 from decimal import Decimal
 from typing import Final
 
@@ -23,19 +22,13 @@ from qwen_math_rl.answer_rewards import (
     from_equivalence,
     rejected,
 )
+from qwen_math_rl.answer_values import has_words_outside_latex
 from qwen_math_rl.equivalence import MathVerifyWorker, ParseMode
 from qwen_math_rl.lenient_answer import lenient_candidates
 from qwen_math_rl.lenient_numerals import looks_like_number, parse_plain_number
 from qwen_math_rl.numerals import NumberConvention
 
 DIAGNOSTIC_COLUMN: Final = "lenient (diagnostic)"
-LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
-LETTER: Final = re.compile(r"[A-Za-z]")
-
-
-def has_words_outside_latex(answer: str) -> bool:
-    """True when a letter is left once LaTeX commands such as `\\frac` are removed."""
-    return LETTER.search(LATEX_COMMAND.sub("", answer)) is not None
 
 
 class LenientValueDiagnostic:

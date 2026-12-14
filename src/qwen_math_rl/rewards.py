@@ -1,12 +1,15 @@
 """GRPO reward functions in the shape TRL's `GRPOTrainer` calls them.
 
-Two scores are computed for every completion. The correctness score comes from
-the `AnswerReward` named in `reward.correctness`; the format score is the answer
-contract of `format_contract`. With `reward.payout: value-and-format` (the
-default) the correctness term pays 1 only when both hold, so a right value
-outside the contract earns nothing. `value-only` pays the correctness score
-alone, which reproduces the original naive reward. The format term pays the
-contract alone and is weighted separately (`reward.format_weight`), so
+Two terms are computed for every completion. The correctness term comes from
+the `AnswerReward` named in `reward.correctness`; the format term is the answer
+contract of `format_contract`, which accepts only an answer the answer grammar
+derives. With `reward.payout: value-and-format` (the default) the correctness
+term pays 1 only when the contract also holds. The shipped `policy` reward
+reads nothing but a grammatical answer, so for it the gate changes nothing;
+the gate matters when a library reward is trained with the contract.
+`value-only` pays the correctness score alone, which reproduces the original
+naive reward. The format term is weighted separately (`reward.format_weight`),
+so
 
     reward = correctness_weight * [value right and contract kept]
            + format_weight * [contract kept]

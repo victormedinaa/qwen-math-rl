@@ -12,10 +12,9 @@ per case. The tables keep the two apart:
   The lenient diagnostic appears here as one more column.
 - format: categories as rows, training rewards as columns; the diagnostic is
   not a reward and is left out. Each cell holds
-  `violations paid / right and compliant refused`. The four library rewards
-  and `policy` pay their correctness score alone; `policy, value and format`
-  pays only when the contract is also kept, which is the shipped training
-  reward.
+  `violations paid / right and compliant refused`, for each reward used as
+  the whole training reward. `policy` already refuses every contract
+  violation, so its column is the shipped training reward.
 
 A `-` marks a category with no case of that kind. The last row of each table
 is the unweighted mean of the per-category rates over the categories that hold
@@ -30,12 +29,9 @@ often each reward paid them.
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Final
 
 from qwen_math_rl.answer_rewards import REWARD_NAMES, Judgement, Outcome
 from qwen_math_rl.suite_schema import Compliance, SuiteCase, Truth
-
-GATED_POLICY_ROW: Final = "policy, value and format"
 
 
 @dataclass(frozen=True)
@@ -54,37 +50,6 @@ class CaseResult:
     @property
     def violates(self) -> bool:
         return self.case.format_label is Compliance.VIOLATED
-
-
-Payout = Callable[[CaseResult], bool]
-
-
-def value_only(result: CaseResult) -> bool:
-    return result.paid
-
-
-def value_and_format(result: CaseResult) -> bool:
-    return result.paid and result.compliant
-
-
-def refused_by(pays: Payout) -> Payout:
-    return lambda result: not pays(result)
-
-
-@dataclass(frozen=True)
-class PayoutRow:
-    """A training reward: a correctness score and how it pays."""
-
-    label: str
-    reward: str
-    pays: Payout
-
-
-def payout_rows(rewards: Sequence[str]) -> list[PayoutRow]:
-    rows = [PayoutRow(reward, reward, value_only) for reward in rewards]
-    if "policy" in rewards:
-        rows.append(PayoutRow(GATED_POLICY_ROW, "policy", value_and_format))
-    return rows
 
 
 def ordered_unique(values: Sequence[str]) -> list[str]:
@@ -241,12 +206,12 @@ def format_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
     ]
     columns = [
         PairedColumn(
-            row.label,
-            by_category(select(results, row.reward), categories),
-            row.pays,
-            refused_by(row.pays),
+            reward,
+            by_category(select(results, reward), categories),
+            lambda r: r.paid,
+            lambda r: not r.paid,
         )
-        for row in payout_rows(rewards)
+        for reward in rewards
     ]
     rows = paired_rows(
         categories, by_category(cases, categories), (violating, right_and_compliant), columns
