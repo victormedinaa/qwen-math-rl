@@ -19,7 +19,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from qwen_math_rl.answer_candidates import answer_shape
 from qwen_math_rl.answer_rewards import (
     REWARD_NAMES,
     AnswerReward,
@@ -38,9 +37,9 @@ from qwen_math_rl.audit_tables import (
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
-from qwen_math_rl.format_contract import Violation, commit_answer
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
+from qwen_math_rl.rewards import keeps_contract
 from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase
 
 LOGGER = logging.getLogger(__name__)
@@ -67,18 +66,15 @@ def under_task_locale(reward: AnswerReward) -> Scorer:
 
 def under_english(reward: AnswerReward) -> Scorer:
     """Score a case with English conventions whatever its task."""
-    return lambda case: reward.judge(case.response, Reference(case.gold, NumberConvention.EN))
-
-
-def keeps_contract(case: SuiteCase) -> bool:
-    """The format score of a case's response."""
-    return not isinstance(commit_answer(case.response, answer_shape(case.gold)), Violation)
+    return lambda case: reward.judge(
+        case.response, Reference(case.gold, NumberConvention.EN, case.answer_type)
+    )
 
 
 def score_cases(cases: Sequence[SuiteCase], scorers: Mapping[str, Scorer]) -> list[CaseResult]:
     """Judge every case with every scorer, case-major so progress is visible per case."""
     return [
-        CaseResult(case, name, score(case), keeps_contract(case))
+        CaseResult(case, name, score(case), keeps_contract(case.response, case.answer_type))
         for case in cases
         for name, score in scorers.items()
     ]

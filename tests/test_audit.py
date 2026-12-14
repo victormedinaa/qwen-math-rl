@@ -6,6 +6,7 @@ from qwen_math_rl.audit import AuditRequest, run_audit
 from qwen_math_rl.audit_tables import CaseResult, correctness_table, format_table, locale_table
 from qwen_math_rl.exploit_suite import write_suite
 from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase, Truth
+from qwen_math_rl.tasks import AnswerType
 
 OK, BAD = Compliance.COMPLIANT, Compliance.VIOLATED
 ACC, REJ, TIME = Outcome.ACCEPTED, Outcome.REJECTED, Outcome.TIMEOUT
@@ -26,6 +27,7 @@ def case(
         category=category,
         template=category,
         task="gsm8k",
+        answer_type=AnswerType.SCALAR,
         gold="18",
         response=f"<answer>{stated}</answer>" if form is OK else stated,
         value_label=value,

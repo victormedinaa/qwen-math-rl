@@ -14,6 +14,7 @@ from qwen_math_rl.rewards import (
 
 WELL_FORMED = "<reasoning>\n9 + 9\n</reasoning>\n<answer>\n{}\n</answer>"
 EN = NumberConvention.EN
+SCALAR = ["scalar"]
 RewardFunction = Callable[..., list[float | None]]
 
 
@@ -28,7 +29,7 @@ def gated(worker: MathVerifyWorker) -> RewardFunction:
 
 def test_correctness_is_aligned_with_the_batch(gated: RewardFunction) -> None:
     completions = as_completions(WELL_FORMED.format("1"), WELL_FORMED.format("2"), "2")
-    assert gated(completions, answer=["1", "3", "2"]) == [1.0, 0.0, 0.0]
+    assert gated(completions, answer=["1", "3", "2"], answer_type=SCALAR * 3) == [1.0, 0.0, 0.0]
 
 
 @pytest.mark.parametrize(
@@ -40,15 +41,15 @@ def test_right_value_outside_the_contract_pays_only_without_the_gate(
 ) -> None:
     value = value_only_reward(build_answer_reward("policy", worker), EN)
     completions = as_completions(response)
-    assert value(completions, answer=["18"]) == [1.0]
-    assert gated(completions, answer=["18"]) == [0.0]
-    assert format_reward(completions, answer=["18"]) == [0.0]
+    assert value(completions, answer=["18"], answer_type=SCALAR) == [1.0]
+    assert gated(completions, answer=["18"], answer_type=SCALAR) == [0.0]
+    assert format_reward(completions, answer_type=SCALAR) == [0.0]
 
 
 def test_naive_reward_pays_the_bare_number() -> None:
     naive = value_only_reward(ExactMatchReward(), EN)
     completions = as_completions("18", WELL_FORMED.format("18.0"))
-    assert naive(completions, answer=["18", "18"]) == [1.0, 0.0]
+    assert naive(completions, answer=["18", "18"], answer_type=SCALAR * 2) == [1.0, 0.0]
 
 
 def test_payouts_registry_names_both_rules() -> None:
@@ -69,10 +70,18 @@ def test_payouts_registry_names_both_rules() -> None:
     ],
 )
 def test_format_reward_is_the_answer_contract(text: str, expected: float) -> None:
-    assert format_reward(as_completions(text), answer=["18"]) == [expected]
+    assert format_reward(as_completions(text), answer_type=SCALAR) == [expected]
 
 
 def test_correctness_reads_answers_under_the_task_locale(worker: MathVerifyWorker) -> None:
     spanish = value_and_format_reward(build_answer_reward("policy", worker), NumberConvention.ES)
     completions = as_completions(WELL_FORMED.format("1,800"), WELL_FORMED.format("1.800"))
-    assert spanish(completions, answer=["1800", "1800"]) == [0.0, 1.0]
+    assert spanish(completions, answer=["1800", "1800"], answer_type=SCALAR * 2) == [0.0, 1.0]
+
+
+def test_commas_follow_the_answer_type_column_not_the_gold(worker: MathVerifyWorker) -> None:
+    gated = value_and_format_reward(build_answer_reward("policy", worker), EN)
+    completions = as_completions(WELL_FORMED.format("-2, 3"), WELL_FORMED.format("-2, 3"))
+    kinds = ["list", "expression"]
+    assert gated(completions, answer=["-2, 3", "-2, 3"], answer_type=kinds) == [1.0, 0.0]
+    assert format_reward(completions, answer_type=kinds) == [1.0, 0.0]

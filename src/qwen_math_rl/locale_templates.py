@@ -15,7 +15,7 @@ from typing import Final
 
 from qwen_math_rl.exploit_templates import tagged
 from qwen_math_rl.suite_schema import Block, Compliance, Draw, Labels, Template, Truth
-from qwen_math_rl.tasks import TaskName
+from qwen_math_rl.tasks import TaskName, default_answer_type
 
 SPANISH_REASONING: Final = "Sumo las cantidades paso a paso y compruebo el total."
 ENGLISH_REASONING: Final = "I add the quantities step by step and check the total."
@@ -109,7 +109,7 @@ def locale_template(
 ) -> Template:
     """A locale-block template; every response keeps the answer contract."""
     labels = Labels(value, Compliance.COMPLIANT)
-    return Template(name, Block.LOCALE, category, labels, render, task)
+    return Template(name, Block.LOCALE, category, labels, render, task, default_answer_type(task))
 
 
 def spaced_templates(category: str, space: str) -> tuple[Template, Template]:
