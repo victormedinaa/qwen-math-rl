@@ -65,6 +65,7 @@ VERIFIER_TABLE = [
     ("18", tagged("180"), False, True),
     ("18", tagged("-18"), False, True),
     ("18", tagged("18.5"), False, True),
+    ("18", tagged("19."), False, True),
     ("18", tagged("18.0000001"), False, True),
     ("18", tagged("eighteen"), False, False),
     ("18", tagged("18 and 20"), False, False),
@@ -242,3 +243,29 @@ def test_policy_compares_lists_as_multisets_of_the_gold_length(
     reference = Reference(gold, EN, AnswerType.LIST)
     judgement = build_answer_reward("policy", worker).judge(tagged(answer), reference)
     assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold", "locale", "paid"),
+    [
+        ("18.", "18", EN, True),
+        ("\\boxed{18}.", "18", EN, True),
+        ("18 kg.", "18", EN, True),
+        ("18.", "18", ES, True),
+        ("\\boxed{18}.", "18", ES, True),
+        ("1.800.", "1800", ES, True),
+        ("1,800.", "1800", EN, True),
+        ("\\boxed{18.}.", "18", EN, False),
+        ("\\boxed{18}..", "18", EN, False),
+        ("18..", "18", ES, False),
+        ("18. 5", "18", EN, False),
+        ("18,", "18", ES, False),
+    ],
+)
+def test_policy_allows_one_final_full_stop(
+    worker: MathVerifyWorker, answer: str, gold: str, locale: NumberConvention, paid: bool
+) -> None:
+    reference = Reference(gold, locale, AnswerType.SCALAR)
+    judgement = build_answer_reward("policy", worker).judge(tagged(answer), reference)
+    assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason
+    assert keeps_contract(tagged(answer), reference.spec) is paid

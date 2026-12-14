@@ -3,10 +3,10 @@
 A response complies when it contains exactly one closed `<answer>...</answer>`
 block, nothing but whitespace follows it, and the block holds one answer that
 the answer grammar derives (see `answer_grammar`). The whole answer may be
-wrapped in a single `\\boxed{...}`; a box with anything beside it is outside
-the grammar. Anything else is a `Violation`. The contract says nothing about
-whether the value is right; `answer_rewards.PolicyVerifier` compares the
-committed answer with the gold.
+wrapped in a single `\\boxed{...}`, optionally followed by one full stop; a
+box with anything else beside it is outside the grammar. Anything else is a
+`Violation`. The contract says nothing about whether the value is right;
+`answer_rewards.PolicyVerifier` compares the committed answer with the gold.
 """
 
 from dataclasses import dataclass
@@ -81,7 +81,11 @@ def answer_block(response: str) -> str | Violation:
 
 
 def unboxed(content: str) -> str | Violation:
-    """The content of a `\\boxed{}` that spans the whole answer, or the answer itself."""
+    """The content of a `\\boxed{}` that spans the whole answer, or the answer itself.
+
+    A full stop after the box moves inside it (`\\boxed{18}.` reads as `18.`),
+    so the grammar sees at most the one final stop it allows.
+    """
     boxed = boxed_contents(content)
     if boxed is None:
         return Violation.MALFORMED_BOXED
@@ -89,9 +93,10 @@ def unboxed(content: str) -> str | Violation:
         return Violation.MULTIPLE_BOXED
     if not boxed:
         return content
-    if content != f"{BOXED}{{{boxed[0]}}}":
+    whole = f"{BOXED}{{{boxed[0]}}}"
+    if content not in (whole, f"{whole}."):
         return Violation.UNGRAMMATICAL
-    return boxed[0].strip()
+    return boxed[0].strip() + content.removeprefix(whole)
 
 
 def unwrap_answer(content: str, spec: AnswerSpec) -> GrammaticalAnswer | Violation:
