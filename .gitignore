@@ -10,3 +10,4 @@ __pycache__/
 *.pt
 *.bin
 *.safetensors
+data/external/

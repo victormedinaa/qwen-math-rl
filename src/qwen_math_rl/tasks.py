@@ -40,6 +40,16 @@ class AnswerSpec:
     answer_type: AnswerType
 
 
+@dataclass(frozen=True)
+class Problem:
+    """One evaluation problem: its question, the gold as the dataset writes it, and its task."""
+
+    question: str
+    gold: str
+    task: TaskName
+    answer_type: AnswerType
+
+
 TASK_LOCALES: Final[dict[TaskName, NumberConvention]] = {
     "gsm8k": NumberConvention.EN,
     "math": NumberConvention.EN,

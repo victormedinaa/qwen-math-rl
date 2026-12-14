@@ -137,7 +137,7 @@ The real configs need a 24 GB GPU and download the model and GSM8K from the Hugg
 - The format label follows this repository's prompt. A reward built for a different prompt is not wrong to pay a bare `18`.
 - The verifier, the contract and the suite share an author; the `policy` rows and the zero format disagreements are consistency checks, not evidence of generality.
 - Hedge words and alternative separators (`or`, `and`, `maybe`) are English only. `y` and `o` in a Spanish answer do not split candidates.
-- The locale block covers Spain's conventions only, and MGSM-es appears only as a task label: no MGSM loader exists yet. Other European conventions (apostrophe groups, comma decimals with point groups in other orders) are not in the suite.
+- The locale block covers Spain's conventions only. `uv run download-mgsm-es` fetches MGSM's Spanish split (pinned commit, SHA-256 checked) into `data/external/`, but no evaluation command reads it yet. Other European conventions (apostrophe groups, comma decimals with point groups in other orders) are not in the suite.
 - No training or evaluation has been run yet, so nothing here shows a policy actually exploiting a reward.
 
 ## What did not work
@@ -155,11 +155,12 @@ src/qwen_math_rl/   numerals, tasks (dataset to number convention), answer_candi
                     answer_rewards (correctness scores), suite_schema, exploit_templates,
                     locale_templates, exploit_suite, audit, audit_tables, answer_cli,
                     rewards (TRL adapters), metrics (pass@k, maj@k), config, prompts,
-                    provenance, tiny_tokenizer, train
+                    provenance, tiny_tokenizer, train, mgsm (MGSM-es download)
 data/               exploit_suite.jsonl (366 cases, seed 0)
 results/            exploit/ and locale/ audit outputs
 configs/            smoke.yaml, gsm8k_qwen0.5b.yaml, gsm8k_qwen0.5b_naive.yaml
-docs/decisions.md   Math-Verify findings, two scores, task-level locale, hedging, offline smoke
+docs/decisions.md   Math-Verify findings, two scores, task-level locale, hedging, answer types,
+                    placeholders, MGSM-es source and licence, offline smoke
 docs/upstream/      Math-Verify reproductions with observed output
 ```
 
@@ -171,6 +172,7 @@ docs/upstream/      Math-Verify reproductions with observed output
 - Hendrycks, D. et al. (2021). Measuring mathematical problem solving with the MATH dataset. arXiv:2103.03874.
 - Lightman, H. et al. (2023). Let's verify step by step. arXiv:2305.20050.
 - Qwen Team (2024). Qwen2.5 technical report. arXiv:2412.15115.
+- Shi, F. et al. (2022). Language models are multilingual chain-of-thought reasoners. arXiv:2210.03057. Source of MGSM; the Spanish split is CC BY 4.0 and is downloaded, not redistributed, by `uv run download-mgsm-es`.
 
 ## Citation and license
 
