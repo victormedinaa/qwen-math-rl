@@ -48,7 +48,7 @@ from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase
 LOGGER = logging.getLogger(__name__)
 ENGLISH_ONLY_COLUMN: Final = "policy-en-only"
 DEFAULT_TIMEOUT_SECONDS: Final = 5.0
-RESULTS_ROOT: Final = Path("results")
+OUTPUT_ROOT: Final = Path("outputs") / "audit"
 MATH_VERIFY_EXTRA: Final = "antlr4-13-2"
 VERIFIER_PACKAGES: Final = (
     "math-verify",
@@ -206,7 +206,13 @@ def parse_request(argv: list[str] | None) -> AuditRequest:
         help="Seconds per Math-Verify check before it is killed and counted as a timeout.",
     )
     parser.add_argument(
-        "--out", type=Path, default=None, help="Output directory (default results/<block>)."
+        "--out",
+        type=Path,
+        default=None,
+        help=(
+            "Output directory (default outputs/audit/<block>, untracked). "
+            "Pass results/<block> to regenerate the committed results."
+        ),
     )
     args = parser.parse_args(argv)
     block = Block(args.block)
@@ -215,7 +221,7 @@ def parse_request(argv: list[str] | None) -> AuditRequest:
         block=block,
         rewards=tuple(args.rewards),
         timeout_seconds=args.timeout,
-        out_dir=args.out or RESULTS_ROOT / block.value,
+        out_dir=args.out or OUTPUT_ROOT / block.value,
     )
 
 

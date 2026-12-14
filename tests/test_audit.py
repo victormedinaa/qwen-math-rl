@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from qwen_math_rl.answer_rewards import Judgement, Outcome
-from qwen_math_rl.audit import AuditRequest, run_audit
+from qwen_math_rl.audit import AuditRequest, parse_request, run_audit
 from qwen_math_rl.audit_tables import CaseResult, correctness_table, format_table, locale_table
 from qwen_math_rl.exploit_suite import write_suite
 from qwen_math_rl.suite_schema import Block, Compliance, SuiteCase, Truth
@@ -121,3 +121,9 @@ def test_locale_audit_adds_the_english_only_policy_column(tmp_path: Path) -> Non
     header = "| format | n correct | FN policy | FN lenient (diagnostic) | FN policy-en-only |"
     assert header in table
     assert "| dot | 1 | 0.00 | 0.00 | 1.00 | 0 |" in table
+
+
+def test_audit_writes_outside_the_committed_results_by_default() -> None:
+    request = parse_request(["--block", "locale"])
+    assert request.out_dir == Path("outputs") / "audit" / "locale"
+    assert parse_request(["--out", "results/locale"]).out_dir == Path("results/locale")
