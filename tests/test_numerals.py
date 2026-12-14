@@ -95,3 +95,44 @@ def test_space_grouping_is_read_the_same_under_both_conventions(integer: int) ->
     for space in (" ", "\u00a0", "\u202f"):
         text = f"{integer:,}".replace(",", space)
         assert parse_plain_number(text, EN) == parse_plain_number(text, ES) == integer
+
+
+@pytest.mark.parametrize(
+    ("text", "convention"),
+    [
+        ("18 thousand", EN),
+        ("18 million", EN),
+        ("5 hundred", EN),
+        ("18 dozen", EN),
+        ("18 and a half", EN),
+        ("18 is wrong", EN),
+        ("18 is incorrect", EN),
+        ("18 not nineteen", EN),
+        ("18 nineteen twenty", EN),
+        ("18 minus one", EN),
+        ("3 millones", ES),
+        ("18 y medio", ES),
+        ("1.800 y pico", ES),
+        ("18 diecinueve", ES),
+        ("18 incorrecto", ES),
+    ],
+)
+def test_trailing_words_that_change_the_value_are_not_units(
+    text: str, convention: NumberConvention
+) -> None:
+    assert parse_plain_number(text, convention) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "convention"),
+    [
+        ("18 apples", EN),
+        ("18 km per hour", EN),
+        ("18 percent", EN),
+        ("18 per cent", EN),
+        ("18 euros", ES),
+        ("18 por ciento", ES),
+    ],
+)
+def test_unit_and_percent_words_are_stripped(text: str, convention: NumberConvention) -> None:
+    assert parse_plain_number(text, convention) == Decimal(18)
