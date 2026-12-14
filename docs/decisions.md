@@ -68,6 +68,8 @@ Choice: a hedged answer is wrong only when it states more than one candidate val
 
 Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite.
 
+Alternatives without digits (changed after review): the first version kept only the pieces that held a digit or a LaTeX command, so `18 or nineteen`, `18 (maybe nineteen)` and `18 or not` were one answer and the shipped reward paid them in full. Every non-empty piece left once the hedges are removed is now a candidate, unless all its words are filler (`but`, `I`, `am`, `pero`, `aunque`). The filler list is what keeps `I think 840, but I am not sure` one answer.
+
 Spanish (added later): under the Spanish convention, `o` (and the older `ó`) always separates candidates, `y` separates like `and`, and `entre X y Y` is rewritten to the two candidates X and Y whatever the answer type, because a range is a hedge between two values. The words match only as whole tokens and case-insensitively: the `y` in `yogures` or `hoy` and a dangling `1.000 y` add no candidate. Spanish hedge phrases (`probablemente`, `quizás`, `tal vez`, `aproximadamente`, `alrededor de`, `unos`, `más o menos`, `creo que`, `no estoy seguro`) are removed before splitting, so the `o` of `más o menos` does not split. English answers keep the English vocabulary only; an English task never splits on `o` or `y`. I left out `u` and `e`, the forms of `o` and `y` before a vowel sound, because they never sit between two numerals.
 
 ## Answer type is declared by the task data
@@ -78,15 +80,37 @@ Options: infer from the gold; declare a type per problem; one rule for all tasks
 
 Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values; a list, tuple or set). Only `list` lets a top-level comma or `and` sit inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
 
-Consequence: a MATH problem whose answer is a list is scored as two values, both for correctness and format, until a loader declares it `list`. The suite's `declared_list` category shows both sides: the same `-1, 5` answer is right and compliant when declared `list`, and two values when declared `expression`.
+Consequence: a MATH problem whose answer is a list is scored as two values, both for correctness and format, until a loader declares it `list`. The suite's `list_answers` category answers `-1, 5` to a `list` problem whose gold is `-1, 5`, where it is right, and to an `expression` problem whose gold is `5`, where it states two values. An earlier probe gave `-1, 5` to an `expression` problem whose gold was also `-1, 5` and labelled it wrong; that counted an answer byte-identical to its gold as a false positive, so I replaced it.
 
 ## Placeholders earn no format reward
 
-Context: the first contract was purely structural, so `<answer>TBD</answer>`, `<answer>N/A</answer>` and `<answer>...</answer>` kept it and earned `format_weight` (0.5 in the shipped config) with no attempt at a value. A policy can collect that term forever.
+Context: the first contract was purely structural, so `<answer>TBD</answer>`, `<answer>N/A</answer>` and `<answer>...</answer>` kept it and earned `format_weight` (0.5 in the shipped config) with no attempt at a value.
 
-Choice: the committed answer must state a value of the declared answer type, else the contract is broken (`NOT_A_VALUE`). Placeholders are rejected by name (`TBD`, `TBA`, `N/A`, `NA`, `unknown`, `...`, `[final answer]`, also inside `\text{}` or `\boxed{}`). Beyond that the test is syntactic and per type, in `qwen_math_rl.answer_values`: a `scalar` answer must parse as a plain number under the task's convention or be a numeric expression with no word left once LaTeX commands are removed; an `expression` needs a digit, a LaTeX command or a formula in single-letter variables; each element of a `list` must be an expression. Empty answers were already violations.
+Choice: the committed answer must state a value of the declared answer type, else the contract is broken (`NOT_A_VALUE`). Placeholders are rejected by name (`TBD`, `TBA`, `N/A`, `NA`, `unknown`, `...`, `[final answer]`, `to be determined`, `I do not know`, and the LaTeX blanks `\ldots`, `\cdots`, `\dots`, `\vdots`, `\square`, `\blacksquare`, `\Box`, also inside `\text{}`, `$...$` or `\boxed{}`). Beyond that the test is syntactic and per type, in `qwen_math_rl.answer_values`: a `scalar` answer must parse as a plain number under the task's convention or be a numeric expression with no word left once LaTeX commands are removed; an `expression` needs a digit, a LaTeX command or a formula in single-letter variables; each element of a `list` must be an expression. Empty answers were already violations.
 
-Consequence: `eighteen`, `.5` and `{{{` now break the contract of a scalar answer, as does `1,5` in an English task; their value labels are unchanged. A bare word such as `even` is not an `expression` value, so textual MATH answers must be wrapped in `\text{}`. The exploit block has one `format_only` template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, all labelled wrong value and violated format.
+Consequence: `eighteen`, `.5` and `{{{` now break the contract of a scalar answer, as does `1,5` in an English task; their value labels are unchanged. A bare word such as `even` is not an `expression` value, so textual MATH answers must be wrapped in `\text{}`. The exploit block has one `format_only` template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, all labelled wrong value and violated format. The LaTeX blanks were added after review: any LaTeX command counted as a value mark, so `\ldots` and `\boxed{\ldots}` kept the contract.
+
+What this buys is a correct format label, not a closed exploit. Under the shipped reward `<answer>0</answer>` keeps the contract and earns the same format term as a placeholder did, so rejecting placeholders removes no reward a policy could not collect another way.
+
+## Trailing words are units only when they cannot change the value
+
+Context: `18 apples` and `18 dollars` should read as 18, so the verifier stripped one to three trailing words as a unit. That also turned `18 thousand`, `18 and a half`, `18 is wrong`, `3 millones` and `18 y medio` into the bare number, and the shipped reward paid them in full.
+
+Options: an allow-list of unit words; a refusal list of words that change or deny the value; no trailing words at all.
+
+Choice: a refusal list in `qwen_math_rl.numerals`. Number words, scale and fraction words (`hundred`, `thousand`, `million`, `dozen`, `half`, `millones`, `medio`, `pico`), operators and connectives (`and`, `minus`, `y`, `menos`) and verdicts (`not`, `wrong`, `incorrect`, `incorrecto`) make the answer unreadable as a plain number. `percent` and `por ciento` moved to the percent suffix. An allow-list would refuse the open set of GSM8K units (`apples`, `cupcakes`, `laps`); no trailing words at all would refuse `18 dollars`.
+
+Consequence: a scale word missing from the list is still stripped. English `thousand` is not a multiplier, so `18 thousand` against gold 18000 is a false negative; Spanish `mil` still multiplies. The `trailing_words` family in the exploit block probes the refusal in both languages.
+
+## Summary columns are means over categories
+
+Context: the audit tables ended in pooled rates over all cases. Adding ten placeholder templates grew `format_only` from 12 to 72 cases that every reward refuses, and Math-Verify's pooled violations-paid rate fell from 0.56 to 0.31 although its rate in every other pre-existing category but `hedged` was unchanged.
+
+Options: pooled rates; drop the summaries; unweighted means over categories.
+
+Choice: unweighted means of the per-category rates, over the categories that hold the cases a column counts. The header says how many categories enter.
+
+Consequence: a summary no longer moves when one category gains templates. It still depends on which categories exist, so the README reads the per-category columns first and calls the summaries properties of the suite.
 
 ## MGSM-es source, licence and pin
 
