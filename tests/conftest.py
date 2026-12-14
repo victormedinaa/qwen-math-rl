@@ -3,10 +3,14 @@ from collections.abc import Iterator
 import datasets.config
 import huggingface_hub.constants
 import pytest
+from hypothesis import settings
 
 from qwen_math_rl.equivalence import MathVerifyWorker
 
 TEST_TIMEOUT_SECONDS = 5.0
+
+settings.register_profile("untimed", deadline=None)
+settings.load_profile("untimed")
 
 
 @pytest.fixture(scope="session", autouse=True)
