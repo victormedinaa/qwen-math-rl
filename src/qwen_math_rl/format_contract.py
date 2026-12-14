@@ -14,7 +14,7 @@ from enum import StrEnum
 from typing import Final
 
 from qwen_math_rl.answer_candidates import answer_candidates
-from qwen_math_rl.tasks import AnswerType
+from qwen_math_rl.tasks import AnswerSpec
 
 OPEN_TAG: Final = "<answer>"
 CLOSE_TAG: Final = "</answer>"
@@ -80,7 +80,7 @@ def answer_block(response: str) -> str | Violation:
     return inside.strip()
 
 
-def unwrap_answer(content: str, answer_type: AnswerType) -> str | Violation:
+def unwrap_answer(content: str, spec: AnswerSpec) -> str | Violation:
     """Strip an answer phrase, a single `\\boxed{}` and hedge words; return the one value."""
     content = ANSWER_PHRASE.sub("", content).strip()
     boxed = boxed_contents(content)
@@ -90,7 +90,7 @@ def unwrap_answer(content: str, answer_type: AnswerType) -> str | Violation:
         return Violation.MULTIPLE_BOXED
     if boxed:
         content = boxed[0].strip()
-    candidates = answer_candidates(content, answer_type)
+    candidates = answer_candidates(content, spec)
     if not candidates:
         return Violation.EMPTY_ANSWER
     if len(candidates) > 1:
@@ -98,15 +98,17 @@ def unwrap_answer(content: str, answer_type: AnswerType) -> str | Violation:
     return candidates[0]
 
 
-def commit_answer(response: str, answer_type: AnswerType) -> Committed | Violation:
+def commit_answer(response: str, spec: AnswerSpec) -> Committed | Violation:
     """Apply the answer contract to a full model response.
 
     Parameters
     ----------
     response
         The full model output.
-    answer_type
-        The answer type the task data declares; only a `LIST` answer may contain commas.
+    spec
+        The task's number convention and declared answer type; only a `LIST`
+        answer may contain commas, and Spanish separators count only under
+        the Spanish convention.
 
     Returns
     -------
@@ -116,7 +118,7 @@ def commit_answer(response: str, answer_type: AnswerType) -> Committed | Violati
     content = answer_block(response)
     if isinstance(content, Violation):
         return content
-    unwrapped = unwrap_answer(content, answer_type)
+    unwrapped = unwrap_answer(content, spec)
     if isinstance(unwrapped, Violation):
         return unwrapped
     return Committed(unwrapped)

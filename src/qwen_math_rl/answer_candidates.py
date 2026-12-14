@@ -9,25 +9,49 @@ Alternatives are separated by `or`, `and`, `;`, a line break, a parenthesis
 that opens with a hedge word, and a comma followed by whitespace outside any
 brackets. The comma and `and` separate candidates unless the task data declares
 the answer a list (`AnswerType.LIST`); the gold string is never inspected, so
-`-2, 3` is one answer only to a problem declared as a list. The vocabulary is
-English.
+`-2, 3` is one answer only to a problem declared as a list.
+
+Under the Spanish convention the Spanish words also count: `o` (or `ó`) always
+separates, `y` separates like `and`, and `entre X y Y` is a range that states
+two candidates, X and Y, whatever the answer type. The words match only as
+whole tokens, case-insensitively, so the `y` in `yogures` or `hoy` and a `y`
+with nothing after it (`1.000 y`) add no candidate. Spanish hedge phrases
+(`probablemente`, `más o menos`, `unos`) are removed before splitting, so the
+`o` in `más o menos` is not a separator. Under the English convention only the
+English vocabulary applies.
 """
 
 import re
 from typing import Final
 
-from qwen_math_rl.tasks import AnswerType
+from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 HEDGE_PHRASES: Final = re.compile(
     r"\b(?:i\s+(?:think|guess|believe)|maybe|probably|perhaps|possibly|likely|approximately|"
     r"about|around|roughly|(?:might|could)\s+be|not\s+sure|unsure)\b|\?|≈|\\approx",
     re.IGNORECASE,
 )
+SPANISH_HEDGE_PHRASES: Final = re.compile(
+    r"(?<!\w)(?:creo\s+que|probablemente|quizás?|tal\s+vez|posiblemente|aproximadamente|"
+    r"alrededor\s+de|cerca\s+de|unos|unas|más\s+o\s+menos|no\s+estoy\s+segur[oa])(?!\w)|¿",
+    re.IGNORECASE,
+)
 HEDGED_PARENTHETICAL: Final = re.compile(
     r"\(\s*((?:maybe|perhaps|possibly|probably|or)\b[^()]*)\)", re.IGNORECASE
 )
-ALWAYS_SEPARATES: Final = re.compile(r"\s+or\s+|;|\n", re.IGNORECASE)
-AND_SEPARATES: Final = re.compile(r"\s+and\s+", re.IGNORECASE)
+SPANISH_HEDGED_PARENTHETICAL: Final = re.compile(
+    r"\(\s*((?:quizás?|tal\s+vez|probablemente|posiblemente|[oó])(?!\w)[^()]*)\)", re.IGNORECASE
+)
+SPANISH_RANGE: Final = re.compile(r"(?<!\w)entre\s+(.+?)\s+y\s+(.+)", re.IGNORECASE)
+ALWAYS_SEPARATES: Final = {
+    NumberConvention.EN: re.compile(r"\s+or\s+|;|\n", re.IGNORECASE),
+    NumberConvention.ES: re.compile(r"\s+or\s+|(?<!\S)[oó](?!\S)|;|\n", re.IGNORECASE),
+}
+AND_SEPARATES: Final = {
+    NumberConvention.EN: re.compile(r"\s+and\s+", re.IGNORECASE),
+    NumberConvention.ES: re.compile(r"\s+and\s+|(?<!\S)y(?!\S)", re.IGNORECASE),
+}
 VALUE_MARK: Final = re.compile(r"\d|\\[A-Za-z]+")
 OPENING: Final = "([{"
 CLOSING: Final = ")]}"
@@ -50,24 +74,32 @@ def without_hedges(piece: str) -> str:
     return " ".join(HEDGE_PHRASES.sub(" ", piece).split()).strip(" ,")
 
 
-def split_alternatives(text: str, answer_type: AnswerType) -> list[str]:
+def spanish_alternatives_marked(text: str) -> str:
+    """Remove Spanish hedges and put a line break between the two ends of a range or aside."""
+    text = SPANISH_HEDGED_PARENTHETICAL.sub(r"\n\1", text)
+    text = SPANISH_HEDGE_PHRASES.sub(" ", text)
+    return SPANISH_RANGE.sub(r"\1\n\2", text)
+
+
+def split_alternatives(text: str, spec: AnswerSpec) -> list[str]:
     """Split `text` wherever it introduces another candidate value."""
-    pieces = ALWAYS_SEPARATES.split(HEDGED_PARENTHETICAL.sub(r"\n\1", text))
-    if answer_type is not AnswerType.LIST:
-        pieces = [part for piece in pieces for part in AND_SEPARATES.split(piece)]
+    text = HEDGED_PARENTHETICAL.sub(r"\n\1", text)
+    if spec.locale is NumberConvention.ES:
+        text = spanish_alternatives_marked(text)
+    pieces = ALWAYS_SEPARATES[spec.locale].split(text)
+    if spec.answer_type is not AnswerType.LIST:
+        pieces = [part for piece in pieces for part in AND_SEPARATES[spec.locale].split(piece)]
         pieces = [part for piece in pieces for part in split_top_level_commas(piece)]
     return pieces
 
 
-def answer_candidates(text: str, answer_type: AnswerType) -> list[str]:
+def answer_candidates(text: str, spec: AnswerSpec) -> list[str]:
     """Return the candidate values `text` states, hedge words removed.
 
     Pieces holding a digit or a LaTeX command are candidates. When no piece
     holds one (`N/A`, `eighteen`), the first non-empty piece is the only
     candidate, so a wordy answer still counts as one answer.
     """
-    pieces = [
-        piece for piece in map(without_hedges, split_alternatives(text, answer_type)) if piece
-    ]
+    pieces = [piece for piece in map(without_hedges, split_alternatives(text, spec)) if piece]
     valued = [piece for piece in pieces if VALUE_MARK.search(piece)]
     return valued or pieces[:1]

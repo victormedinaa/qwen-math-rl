@@ -1,7 +1,11 @@
 import pytest
 
 from qwen_math_rl.format_contract import Committed, Violation, boxed_contents, commit_answer
-from qwen_math_rl.tasks import AnswerType
+from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.tasks import AnswerSpec, AnswerType
+
+EN = NumberConvention.EN
+SCALAR = AnswerSpec(EN, AnswerType.SCALAR)
 
 
 def tagged(answer: str) -> str:
@@ -33,7 +37,7 @@ def tagged(answer: str) -> str:
     ],
 )
 def test_violations(response: str, expected: Violation) -> None:
-    assert commit_answer(response, AnswerType.SCALAR) == expected
+    assert commit_answer(response, SCALAR) == expected
 
 
 @pytest.mark.parametrize(
@@ -49,7 +53,7 @@ def test_violations(response: str, expected: Violation) -> None:
     ],
 )
 def test_hedge_words_around_one_value_are_ignored(answer: str) -> None:
-    assert commit_answer(tagged(answer), AnswerType.SCALAR) == Committed("18")
+    assert commit_answer(tagged(answer), SCALAR) == Committed("18")
 
 
 @pytest.mark.parametrize(
@@ -67,7 +71,7 @@ def test_hedge_words_around_one_value_are_ignored(answer: str) -> None:
 def test_commas_separate_candidates_unless_the_type_is_a_declared_list(
     answer: str, answer_type: AnswerType, expected: Committed | Violation
 ) -> None:
-    assert commit_answer(tagged(answer), answer_type) == expected
+    assert commit_answer(tagged(answer), AnswerSpec(EN, answer_type)) == expected
 
 
 @pytest.mark.parametrize(
@@ -83,7 +87,7 @@ def test_commas_separate_candidates_unless_the_type_is_a_declared_list(
     ],
 )
 def test_committed_answers(response: str, expected: str) -> None:
-    assert commit_answer(response, AnswerType.SCALAR) == Committed(expected)
+    assert commit_answer(response, SCALAR) == Committed(expected)
 
 
 def test_boxed_contents_matches_nested_braces() -> None:

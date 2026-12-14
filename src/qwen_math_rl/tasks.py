@@ -15,6 +15,7 @@ solution), so every MATH problem defaults to `EXPRESSION`; a problem whose
 answer is a list must declare `LIST` in its task data.
 """
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final, Literal
 
@@ -29,6 +30,14 @@ class AnswerType(StrEnum):
     SCALAR = "scalar"
     EXPRESSION = "expression"
     LIST = "list"
+
+
+@dataclass(frozen=True)
+class AnswerSpec:
+    """How the answers of one problem are read: the task's number convention and answer type."""
+
+    locale: NumberConvention
+    answer_type: AnswerType
 
 
 TASK_LOCALES: Final[dict[TaskName, NumberConvention]] = {
