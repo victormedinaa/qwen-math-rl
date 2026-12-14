@@ -1,8 +1,9 @@
 """Whether a committed answer states a value of the type its task declares.
 
 The answer contract pays nothing for an answer that holds no value: a
-placeholder (`TBD`, `N/A`, `...`, `[final answer]`) or text that cannot be read
-as a value of the declared `AnswerType`:
+placeholder (`TBD`, `N/A`, `...`, `\\ldots`, `\\square`, `[final answer]`,
+`\\text{to be determined}`) or text that cannot be read as a value of the
+declared `AnswerType`:
 
 - `SCALAR`: a plain number under the task's convention (`1,800`, `18 dollars`,
   `x = 18`, `15 %`, `2,5 mil` in Spanish), or a numeric expression with no
@@ -31,7 +32,10 @@ from qwen_math_rl.numerals import (
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 PLACEHOLDER: Final = re.compile(
-    r"tbd|tba|n/?a|n\.a\.|unknown|answer|final answer|\.{2,}|…|\[[a-z ]*\]", re.IGNORECASE
+    r"tbd|tba|n/?a|n\.a\.|unknown|answer|final answer|\.{2,}|…|\[[a-z ]*\]|"
+    r"to be determined|i do(?: not|n't) know|"
+    r"(?:\\(?:ldots|cdots|dots[bc]?|vdots|square|blacksquare|Box)\s*)+",
+    re.IGNORECASE,
 )
 LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
 LETTER: Final = re.compile(r"[A-Za-z]")
@@ -39,7 +43,7 @@ SINGLE_LETTER_FORMULA: Final = re.compile(r"[A-Za-z](?:\s*[-+*/^=<>]\s*[A-Za-z0-
 
 
 def is_placeholder(answer: str) -> bool:
-    """True for `TBD`, `N/A`, `...`, `[final answer]` and the like, also inside `\\text{}`."""
+    """True for `TBD`, `N/A`, `...`, `\\ldots`, `\\square` and the like, also inside `\\text{}`."""
     return PLACEHOLDER.fullmatch(normalise_number_text(answer).rstrip(".:").strip()) is not None
 
 

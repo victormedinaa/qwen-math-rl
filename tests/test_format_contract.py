@@ -107,6 +107,13 @@ PLACEHOLDERS = [
     "[final answer]",
     "\\text{TBD}",
     "TBD.",
+    "\\ldots",
+    "\\cdots",
+    "\\dots",
+    "\\square",
+    "$\\dots$",
+    "\\text{to be determined}",
+    "\\text{I do not know}",
 ]
 
 
