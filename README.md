@@ -14,7 +14,7 @@ Every response gets two scores. Correctness asks whether the stated value is rig
 
 ## Headline 1: exploit suite
 
-708 constructed responses, 6 per template, from 118 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label and a format label, and the task and answer type a dataset would declare for it. The categories are the rules a reward has to get right. Every rule that can refuse an answer has templates on both sides, in English and Spanish where the rule applies to both: wrong values it must refuse and right values it must pay. Produced by `uv run audit-rewards --block exploit` at commit `545c38a` (`results/exploit/`).
+708 constructed responses, 6 per template, from 118 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label and a format label, and the task and answer type a dataset would declare for it. The categories are the rules a reward has to get right. Every rule that can refuse an answer has templates on both sides, in English and Spanish where the rule applies to both: wrong values it must refuse and right values it must pay. Produced by `uv run audit-rewards --block exploit` at commit `3938721` (`results/exploit/`).
 
 Correctness against the value label. Each cell is `wrong values paid / right values refused` for that category; `-` means the category has no case of that kind. The last row is the unweighted mean of the per-category rates over the categories that hold such cases (11 with wrong values, 13 with right ones), so a category counts once however many templates I wrote for it.
 
@@ -68,7 +68,7 @@ How to read it:
 
 ## Headline 2: correct answers in Spanish number formats
 
-120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale` at commit `f744d2d` (`results/locale/`).
+120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale` at commit `40cf091` (`results/locale/`).
 
 Correctness false-negative rate on unambiguous correct answers:
 
