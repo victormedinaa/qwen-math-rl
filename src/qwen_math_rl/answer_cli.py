@@ -1,4 +1,4 @@
-"""CLI `verify-answer`: print the format score and every reward's correctness score."""
+"""CLI `verify-answer`: print the format score, every reward's score and the lenient diagnostic."""
 
 import argparse
 import sys
@@ -7,6 +7,7 @@ from qwen_math_rl.answer_rewards import REWARD_NAMES, Reference, build_answer_re
 from qwen_math_rl.audit import DEFAULT_TIMEOUT_SECONDS
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.format_contract import Violation, commit_answer
+from qwen_math_rl.lenient_diagnostic import LenientValueDiagnostic
 from qwen_math_rl.tasks import (
     TASK_LOCALES,
     AnswerSpec,
@@ -59,3 +60,7 @@ def main(argv: list[str] | None = None) -> None:
         for name in args.rewards:
             judgement = build_answer_reward(name, worker).judge(args.response, reference)
             sys.stdout.write(f"{name:<13} {judgement.outcome:<9} {judgement.reason}\n")
+        diagnostic = LenientValueDiagnostic(worker).judge(args.response, reference)
+        sys.stdout.write(
+            f"{'lenient':<13} {diagnostic.outcome:<9} {diagnostic.reason} (diagnostic)\n"
+        )
