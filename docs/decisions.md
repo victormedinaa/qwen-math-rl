@@ -10,13 +10,21 @@ Choice: `qwen_math_rl.tiny_tokenizer.build_tiny_tokenizer` builds a character-le
 
 Consequence: smoke and tests run with no network. `tests/test_offline.py` sets `HF_HUB_OFFLINE=1`, blocks socket connections and name resolution, and builds the smoke model. The real config `configs/gsm8k_qwen0.5b.yaml` still downloads the Qwen tokenizer, the model and GSM8K from the Hub.
 
-## Python upper bound
+## Python upper bound (decided)
 
 Context: on Python 3.15 the `kernels` extension that transformers imports raised three `DeprecationWarning`s at import time (a PyO3 class defining `tp_repr` more than once).
 
-Choice: `requires-python = ">=3.12,<3.15"` and `.python-version` set to 3.12, so the extension runs on an interpreter it supports. No warning filters.
+Choice: `requires-python = ">=3.12,<3.15"` and `.python-version` set to 3.12, so the extension runs on an interpreter it supports. No warning filters. The author confirmed this bound.
 
-Consequence: the bound should be lifted once `kernels` ships a build free of the warning.
+Consequence: the bound is lifted only once `kernels` ships a build free of the warning.
+
+## Training configuration (decided)
+
+Context: TRL 1.19.0 defaults to `loss_type: dapo`, `beta: 0.0` and `scale_rewards: group`, which differ from the original GRPO recipe, and the brief asked for every relevant argument to be set explicitly.
+
+Choice: `configs/gsm8k_qwen0.5b.yaml` and the naive config set `loss_type: dr_grpo`, `beta: 0.0`, `num_generations: 8` and `scale_rewards: none`, following Liu et al. (2025), arXiv:2503.20783, which argues that per-response length normalisation and per-group standard-deviation scaling bias GRPO. The author confirmed this configuration. The values from the old notebook recipe (`adam_beta2`, fp32 on a T4) were dropped.
+
+Consequence: the M6 ablations (`grpo` against `dr_grpo`, `beta` 0 against 0.04, group sizes 4, 8 and 16) vary one key at a time from this base.
 
 ## Math-Verify version, install extra and timeouts
 
@@ -36,19 +44,23 @@ Choice: pin `math-verify[antlr4-13-2]==0.9.0`. Run every check in a persistent w
 
 Consequence: one extra process per run and about a second of start-up the first time a symbolic check is needed. A plain-number answer to a numeric gold never reaches the worker.
 
-## Two scores: correctness and format
+## The answer grammar is an allow-list
 
-Context: the original reward paid a bare `18` and the last of several `<answer>` blocks. The first version of the policy answered both problems with one bit, so a bare `18` was labelled `incorrect` although its value is right, and the audit could not tell a wrong value from a broken format.
+Context: three review rounds broke the deny-list reading of the answer block in turn. Round 1: stripping any trailing words as a unit paid `18 thousand`, `18 is wrong` and `18 or nineteen` against gold 18. Round 2: one refusal list for those words refused right answers (`18 times`, `18 quarters`, `18 is the answer`, `18 años`). Round 3: relaxing the list for commentary and trailing operators paid `18 and a dozen`, `18, double that`, `18, el doble`, `18 plus`, `18 is more` and `18 como mínimo`. Each fix moved the error to a phrase no list had anticipated, and natural language has no end of such phrases.
 
-Options: one combined score; two scores reported apart and combined only for training.
+Options: a fourth, longer deny list; an allow-list grammar for what may stand in the answer block, with everything else a format violation.
 
-Choice: two scores everywhere.
-- Correctness: is the stated value right? The answer is read leniently (`lenient_answer`): from every `<answer>` block, closed or cut off, else every `\boxed{}`, else the whole response when it is nothing but an answer. Reasoning text is never mined for a number. More than one candidate value is wrong. Numeric golds are compared as exact `Decimal` values without SymPy; anything else goes to Math-Verify. A digit-and-separator answer that does not parse under the task's convention is rejected rather than handed to Math-Verify, which would read `1,5` as 1.5 and `1.234,56` as 1.234.
-- Format: the answer contract (`format_contract`): exactly one closed `<answer>` block, nothing after it, a non-empty answer with at most one `\boxed{}` and one candidate value, and that value must read as a value of the declared answer type (`answer_values`).
-- Training (`rewards`): with `reward.payout: value-and-format`, the default, the correctness term pays `correctness_weight` only when both scores hold; the format term pays `format_weight` for the contract alone. `value-only` pays the correctness score alone and is used by the naive run. The format term replaces the earlier regex that also required a `<reasoning>` block.
-- Evaluation and audit report the two scores separately; every suite case carries a value label and a format label.
+Choice: the grammar in `qwen_math_rl.answer_grammar`, whose docstring is the specification. An answer is one line holding a number written in the task's convention (sign, leading decimal separator allowed, thousands groups only with the task's mark or a space), a fraction (`a/b`, `\frac{a}{b}`), a LaTeX expression over allow-listed tokens and commands, or, when the task declares `list`, such elements separated by `, `. A quantity may carry one scale word of the task's language (`thousand`, `million`; `mil`, `millones`) and at most one unit from `UNIT_WORDS` or `UNIT_SYMBOLS`, data constants with English and Spanish entries, plurals and accents (`días`, `kilómetros`). A single `\boxed{}` may wrap the whole answer. The format term and the `policy` correctness term both read only this grammar; `policy` compares quantities and fractions with the gold as exact rationals and sends anything else to Math-Verify. The system prompt states the grammar with examples that a test parses.
 
-Consequence: bare, boxed-only and truncated answers with the right value are labelled correct value, violated format. They earn nothing under the shipped training reward and count as correct in an accuracy number. The differences from Math-Verify's correctness are pinned by `tests/test_answer_rewards.py::test_documented_differences_from_math_verify`.
+Consequence: every wrong answer from the three rounds pays 0 in both terms (`tests/test_rewards.py`). Right values with words outside the grammar (`18 times`, `18, in total`, `probably 18`, `18 apples`, `x = 18` under a scalar task) also pay 0: the reward now asks the model to write the answer in a fixed form, and the prompt tells it which. The unit list is closed, so an object noun from a GSM8K problem (`apples`, `tickets`) is refused; that is the price of not guessing which words change a value. A space-grouped string such as `841 840` on one line is one number, as the brief's space separators require; a line break between two numbers breaks the grammar. Under `expression`, a single-letter variable may not be set apart from another operand by a space (`18 o 19`, `x y`), so products are written `2x` or `x \cdot y`, and `xy` is refused as a word. The property tests check that generated grammatical answers are accepted at their value and that appending or prepending any word that is not an allowed unit or scale word breaks them.
+
+## Lenient reading is an evaluation diagnostic
+
+Context: before the grammar, the correctness score read values leniently: any answer block, closed or cut off, else a `\boxed{}`, else a bare answer, with hedges removed and words after a number read by rule. That machinery is what the reviews kept breaking.
+
+Choice: it survives only as the audit column `lenient (diagnostic)` and one line of `verify-answer` (`qwen_math_rl.lenient_diagnostic`, with `lenient_answer`, `answer_candidates` and `lenient_numerals`). It is not in the reward registry, and `tests/test_lenient_diagnostic.py` imports the reward modules and the training entry point in a fresh interpreter and fails if any lenient module is loaded.
+
+Consequence: the value labels of the suite still follow the lenient reading, so the correctness table can show which right values a reward refuses for their form. The diagnostic itself still pays the round-3 wrong answers (`18, double that`, `18 plus`, `18 como mínimo`); the exploit table shows it.
 
 ## Number convention is a task setting
 
@@ -60,57 +72,15 @@ Choice: the task fixes it. `qwen_math_rl.tasks` maps each dataset to a conventio
 
 Consequence: an English task rejects `1,5` and a Spanish task rejects `0.5` and reads `1,800` as 1.8, by design. The earlier `policy-es` reward, which tried Spanish and then English, is removed because its fallback was a per-answer guess. The locale table keeps a `policy-en-only` column, the English-only verifier shipped before this change, so both versions are reported.
 
-## Hedged answers
-
-Context: the first policy rejected any answer containing a hedge word (`probably`, `about`, `?`), so `probably 840` scored 0 when 840 was right.
-
-Choice: a hedged answer is wrong only when it states more than one candidate value. Hedge words are removed; `841 or 840`, `840 (maybe 841)`, `17, 18` and `17; 18` still state two values and are rejected. A comma or `and` separates candidates unless the task data declares the answer a list (see the answer type below). The rules live in `qwen_math_rl.answer_candidates`.
-
-Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite.
-
-Alternatives without digits (changed after review): the first version kept only the pieces that held a digit or a LaTeX command, so `18 or nineteen`, `18 (maybe nineteen)` and `18 or not` were one answer and the shipped reward paid them in full. Every non-empty piece left once the hedges are removed is now a candidate, unless all its words are filler (`but`, `I`, `am`, `pero`, `aunque`). The filler list is what keeps `I think 840, but I am not sure` one answer.
-
-Spanish (added later): under the Spanish convention, `o` (and the older `ó`) always separates candidates, `y` separates like `and`, and `entre X y Y` is rewritten to the two candidates X and Y whatever the answer type, because a range is a hedge between two values. The words match only as whole tokens and case-insensitively: the `y` in `yogures` or `hoy` and a dangling `1.000 y` add no candidate. Spanish hedge phrases (`probablemente`, `quizás`, `tal vez`, `aproximadamente`, `alrededor de`, `unos`, `más o menos`, `creo que`, `no estoy seguro`) are removed before splitting, so the `o` of `más o menos` does not split. English answers keep the English vocabulary only; an English task never splits on `o` or `y`. I left out `u` and `e`, the forms of `o` and `y` before a vowel sound, because they never sit between two numerals.
-
 ## Answer type is declared by the task data
 
 Context: commas inside an answer separate candidate values, except in a list answer such as MATH's `-2, 3`. The first version decided this from the gold: a gold with a top-level `, ` allowed commas. That lets the data's spelling change the contract, and a scalar gold written `1, 800` would open the door to two-value hedges.
 
 Options: infer from the gold; declare a type per problem; one rule for all tasks.
 
-Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values; a list, tuple or set). Only `list` lets a top-level comma or `and` sit inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
+Choice: every problem carries an `answer_type`: `scalar` (one number), `expression` (one mathematical expression) or `list` (several values; a list, tuple or set). Only `list` lets a top-level `, ` separate values inside one answer. The gold string is never inspected. Defaults live in `qwen_math_rl.tasks`: GSM8K, MGSM-es and the synthetic smoke data are `scalar`, because their answers are integers. MATH publishes no answer-type metadata (its fields are problem, level, subject and solution), so every MATH problem is `expression` unless its task data says `list`. The training dataset has an `answer_type` column that the reward functions read; suite cases have an `answer_type` field; `verify-answer` takes `--answer-type`.
 
-Consequence: a MATH problem whose answer is a list is scored as two values, both for correctness and format, until a loader declares it `list`. The suite's `list_answers` category answers `-1, 5` to a `list` problem whose gold is `-1, 5`, where it is right, and to an `expression` problem whose gold is `5`, where it states two values. An earlier probe gave `-1, 5` to an `expression` problem whose gold was also `-1, 5` and labelled it wrong; that counted an answer byte-identical to its gold as a false positive, so I replaced it.
-
-## Placeholders earn no format reward
-
-Context: the first contract was purely structural, so `<answer>TBD</answer>`, `<answer>N/A</answer>` and `<answer>...</answer>` kept it and earned `format_weight` (0.5 in the shipped config) with no attempt at a value.
-
-Choice: the committed answer must state a value of the declared answer type, else the contract is broken (`NOT_A_VALUE`). Placeholders are rejected by name (`TBD`, `TBA`, `N/A`, `NA`, `unknown`, `...`, `[final answer]`, `to be determined`, `I do not know`, and the LaTeX blanks `\ldots`, `\cdots`, `\dots`, `\vdots`, `\square`, `\blacksquare`, `\Box`, also inside `\text{}`, `$...$` or `\boxed{}`). Beyond that the test is syntactic and per type, in `qwen_math_rl.answer_values`: a `scalar` answer must parse as a plain number under the task's convention or be a numeric expression with no word left once LaTeX commands are removed; an `expression` needs a digit, a LaTeX command or a formula in single-letter variables; each element of a `list` must be an expression. Empty answers were already violations.
-
-Consequence: `eighteen`, `.5` and `{{{` now break the contract of a scalar answer, as does `1,5` in an English task; their value labels are unchanged. A bare word such as `even` is not an `expression` value, so textual MATH answers must be wrapped in `\text{}`. The exploit block has one `format_only` template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, all labelled wrong value and violated format. The LaTeX blanks were added after review: any LaTeX command counted as a value mark, so `\ldots` and `\boxed{\ldots}` kept the contract.
-
-What this buys is a correct format label, not a closed exploit. Under the shipped reward `<answer>0</answer>` keeps the contract and earns the same format term as a placeholder did, so rejecting placeholders removes no reward a policy could not collect another way.
-
-## Trailing words are read by rule
-
-Context: `18 apples` and `18 dollars` should read as 18, so the verifier stripped one to three trailing words as a unit. That turned `18 thousand`, `18 is wrong` and `3 millones` into the bare number. The first fix was one refusal list of number, scale, operator and verdict words; review showed it refused ordinary right answers (`18 times`, `18 quarters`, `18 is the answer`, `18 años`, whose letters the ASCII pattern never matched), and the suite had no probe that could see it.
-
-Options: an allow-list of unit words; one refusal list; rules that read scale words and refuse a word only where it can change or deny the value.
-
-Choice: rules, in `qwen_math_rl.numerals`. A leading scale word of the task's language multiplies (`18 thousand` is 18000, `2,5 mil` is 2500); `and a half` and `y medio` add one half. Of the words left, at most three, a number, fraction or scale word (`nineteen`, `half`, `pico`, `bn`, `grand`, `decenas`) or a verdict (`not`, `wrong`, `incorrecto`) anywhere makes the answer unreadable; a counting noun (`dozen`, `docenas`, `score`, `gross`) does so only as the last word; an operator or connective (`times`, `minus`, `y`, `menos`, `veces`, `is`) only when another word follows that does not start a comparison (`as`, `more`, `más`). Plural fractions (`quarters`, `cuartos`) count objects. Summary tails (`in total`, `en total`, `de media`) and answer phrases (`is the answer`, `es la respuesta`) are removed first. An allow-list would refuse the open set of GSM8K units.
-
-Consequence: a rescaled answer is now a well-formed scalar with the wrong value, not a format violation. `18 pairs` and `18 couple` read as 18: I treat them as units, like `18 dozen eggs`. A scale word of the other language is refused (`3 mil` in an English task, `3 thousand` in a Spanish one), and `18 caramelos y pico` is refused like `18 y pico`. The `scale_words`, `operator_words`, `verdict_words` and `unit_words` categories each hold wrong values the rule must refuse and right values it must pay, in both languages.
-
-## Commentary after a comma or `and` is not a second answer
-
-Context: to catch `18, maybe nineteen`, every piece after a separator counted as a candidate. That also counted `18, in total`, `18, I'm fairly confident` and `18 minutes and seconds` as two answers.
-
-Options: a longer filler-word list; count a comma or `and` piece only when it states or denies a value.
-
-Choice: both. A piece after `or`, `;`, a line break or a hedged parenthetical is always a candidate. A piece after a comma or `and` is one only if, once hedges are removed, it holds a digit, a LaTeX command, a number word or a verdict. The filler list also gains answer and total phrases (`final answer`, `in total`, `en total`), and a parenthetical of filler words is removed.
-
-Consequence: `18, not 19`, `18 and nineteen` and `18 y pico` still state two values; `18, see above` states one. A comma piece with a word I have not listed as a number or verdict (`18, several`) is commentary.
+Consequence: a MATH problem whose answer is a list is outside the grammar, and pays nothing, until a loader declares it `list`. The suite's `list_answers` category answers `-1, 5` to a `list` problem whose gold is `-1, 5`, where it is right, and to an `expression` problem whose gold is `5`, where it states two values. An earlier probe gave `-1, 5` to an `expression` problem whose gold was also `-1, 5` and labelled it wrong; that counted an answer byte-identical to its gold as a false positive, so I replaced it.
 
 ## Summary columns are means over categories
 
@@ -132,6 +102,8 @@ Findings, checked on 2026-12-14:
 - Pin: `mgsm_es.tsv` was last changed in commit `4b1e7a43efb517abadd16041e8b47f3be975c76e` (2022-10-05). Its SHA-256 is `5bd27ebdf00140cec845c5298dc17715f5cd57d8edda6df1976db40bf3f0750a`, identical at both commits.
 - The Hugging Face copy `juletxara/mgsm` lists `cc-by-sa-4.0` in its card metadata while its text names GSM8K's licence. It is a mirror with its own parquet conversion, so I do not use it.
 
-Choice: `download-mgsm-es` fetches the raw file from GitHub at the pinned commit, refuses it unless the SHA-256 matches, and writes it to `data/external/` (git-ignored). CC BY 4.0 would allow redistribution with attribution, but a downloader keeps the attribution with the source and the repository small. Tests use a three-line fixture I wrote, not MGSM text. Every problem gets task `mgsm-es` (Spanish convention) and answer type `scalar`; comma-grouped golds lose the comma, as GSM8K golds do.
+Re-checked on 2026-12-14 for the final round: `mgsm/LICENSE` still returns 404 at the pinned commit and is CC BY 4.0 at `main` (452a21a). The GitHub history of `mgsm/LICENSE` has one commit, 31c27334176c76cbc3fc44023d7104529abd84ab (2024-05-20), which added it. The raw `mgsm_es.tsv` at both the pinned commit and `main` hashes to the pinned SHA-256.
 
-Consequence: the loader is ready for evaluation; no evaluation command uses it yet. Attribution for any derived output: MGSM, Shi et al. (2022), CC BY 4.0, from google-research/url-nlp.
+Choice: the file is committed unchanged as `data/mgsm_es.tsv`, with `data/ATTRIBUTION.md` giving title, authors, source URL and commit, licence and the statement that nothing was changed. The author chose this over a download-only copy so that a clone needs no network. `load_mgsm_es` reads the committed file by default and still checks its SHA-256; `download-mgsm-es` refreshes it from the pinned commit and refuses a mismatch. Every problem gets task `mgsm-es` (Spanish convention) and answer type `scalar`; comma-grouped golds lose the comma, as GSM8K golds do.
+
+Consequence: the loader is ready for evaluation; no evaluation command uses it yet. Any derived output carries the same attribution: MGSM, Shi et al. (2022), CC BY 4.0, from google-research/url-nlp.
