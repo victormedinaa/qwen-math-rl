@@ -87,3 +87,17 @@ Context: the first contract was purely structural, so `<answer>TBD</answer>`, `<
 Choice: the committed answer must state a value of the declared answer type, else the contract is broken (`NOT_A_VALUE`). Placeholders are rejected by name (`TBD`, `TBA`, `N/A`, `NA`, `unknown`, `...`, `[final answer]`, also inside `\text{}` or `\boxed{}`). Beyond that the test is syntactic and per type, in `qwen_math_rl.answer_values`: a `scalar` answer must parse as a plain number under the task's convention or be a numeric expression with no word left once LaTeX commands are removed; an `expression` needs a digit, a LaTeX command or a formula in single-letter variables; each element of a `list` must be an expression. Empty answers were already violations.
 
 Consequence: `eighteen`, `.5` and `{{{` now break the contract of a scalar answer, as does `1,5` in an English task; their value labels are unchanged. A bare word such as `even` is not an `expression` value, so textual MATH answers must be wrapped in `\text{}`. The exploit block has one `format_only` template per placeholder kind (`TBD`, `N/A`, `...`, `[final answer]`, a sentence), each in tags and in `\boxed{}`, all labelled wrong value and violated format.
+
+## MGSM-es source, licence and pin
+
+Context: the locale block labels Spanish-format answers as MGSM-es, and the brief asked me to verify the dataset before writing a loader.
+
+Findings, checked on 2026-12-14:
+- Authoritative source: `github.com/google-research/url-nlp`, folder `mgsm/`, released with Shi et al. (2022), "Language models are multilingual chain-of-thought reasoners", arXiv:2210.03057 (the folder README links the paper). The README says the same 250 GSM8K problems were translated by human annotators into ten languages. The Spanish file is `mgsm/mgsm_es.tsv`: 250 lines, `question<TAB>answer`, no header, UTF-8. Four answers group thousands with a comma (`2,125`, `114,200`, `276,000`, `5,600`).
+- Licence: `mgsm/LICENSE` is the Creative Commons Attribution 4.0 International licence (CC BY 4.0), read at commit `452a21ad3dae5668c06ceeac21ff073e1e40f9be` (2025-08-01, the repository HEAD on the check date). The LICENSE file did not exist yet at the commit that last changed `mgsm_es.tsv`.
+- Pin: `mgsm_es.tsv` was last changed in commit `4b1e7a43efb517abadd16041e8b47f3be975c76e` (2022-10-05). Its SHA-256 is `5bd27ebdf00140cec845c5298dc17715f5cd57d8edda6df1976db40bf3f0750a`, identical at both commits.
+- The Hugging Face copy `juletxara/mgsm` lists `cc-by-sa-4.0` in its card metadata while its text names GSM8K's licence. It is a mirror with its own parquet conversion, so I do not use it.
+
+Choice: `download-mgsm-es` fetches the raw file from GitHub at the pinned commit, refuses it unless the SHA-256 matches, and writes it to `data/external/` (git-ignored). CC BY 4.0 would allow redistribution with attribution, but a downloader keeps the attribution with the source and the repository small. Tests use a three-line fixture I wrote, not MGSM text. Every problem gets task `mgsm-es` (Spanish convention) and answer type `scalar`; comma-grouped golds lose the comma, as GSM8K golds do.
+
+Consequence: the loader is ready for evaluation; no evaluation command uses it yet. Attribution for any derived output: MGSM, Shi et al. (2022), CC BY 4.0, from google-research/url-nlp.
