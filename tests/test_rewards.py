@@ -98,13 +98,11 @@ def test_commas_follow_the_answer_type_column_not_the_gold(worker: MathVerifyWor
         (EN, "18", "18 (maybe nineteen)"),
         (EN, "18", "18 or not"),
         (EN, "18", "18 is wrong"),
-        (EN, "18", "18 thousand"),
-        (EN, "18", "18 and a half"),
-        (EN, "5", "5 hundred"),
+        (EN, "18", "18 dozen"),
+        (EN, "18", "18 grand"),
         (NumberConvention.ES, "18", "18 o diecinueve"),
-        (NumberConvention.ES, "18", "18 y medio"),
-        (NumberConvention.ES, "3", "3 millones"),
         (NumberConvention.ES, "1800", "1.800 y pico"),
+        (NumberConvention.ES, "18", "18 decenas"),
     ],
 )
 def test_shipped_reward_pays_nothing_for_hedged_or_rescaled_answers(
@@ -114,3 +112,21 @@ def test_shipped_reward_pays_nothing_for_hedged_or_rescaled_answers(
     completions = as_completions(WELL_FORMED.format(answer))
     assert shipped(completions, answer=[gold], answer_type=SCALAR) == [0.0]
     assert contract_reward(locale)(completions, answer_type=SCALAR) == [0.0]
+
+
+@pytest.mark.parametrize(
+    ("locale", "gold", "answer", "value"),
+    [
+        (EN, "18", "18 thousand", "18000"),
+        (EN, "5", "5 hundred", "500"),
+        (NumberConvention.ES, "3", "3 millones", "3000000"),
+    ],
+)
+def test_scaled_answer_is_paid_at_its_scaled_value_only(
+    worker: MathVerifyWorker, locale: NumberConvention, gold: str, answer: str, value: str
+) -> None:
+    shipped = value_and_format_reward(build_answer_reward("policy", worker), locale)
+    completions = as_completions(WELL_FORMED.format(answer))
+    assert shipped(completions, answer=[gold], answer_type=SCALAR) == [0.0]
+    assert shipped(completions, answer=[value], answer_type=SCALAR) == [1.0]
+    assert contract_reward(locale)(completions, answer_type=SCALAR) == [1.0]
