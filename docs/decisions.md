@@ -92,15 +92,25 @@ Consequence: `eighteen`, `.5` and `{{{` now break the contract of a scalar answe
 
 What this buys is a correct format label, not a closed exploit. Under the shipped reward `<answer>0</answer>` keeps the contract and earns the same format term as a placeholder did, so rejecting placeholders removes no reward a policy could not collect another way.
 
-## Trailing words are units only when they cannot change the value
+## Trailing words are read by rule
 
-Context: `18 apples` and `18 dollars` should read as 18, so the verifier stripped one to three trailing words as a unit. That also turned `18 thousand`, `18 and a half`, `18 is wrong`, `3 millones` and `18 y medio` into the bare number, and the shipped reward paid them in full.
+Context: `18 apples` and `18 dollars` should read as 18, so the verifier stripped one to three trailing words as a unit. That turned `18 thousand`, `18 is wrong` and `3 millones` into the bare number. The first fix was one refusal list of number, scale, operator and verdict words; review showed it refused ordinary right answers (`18 times`, `18 quarters`, `18 is the answer`, `18 años`, whose letters the ASCII pattern never matched), and the suite had no probe that could see it.
 
-Options: an allow-list of unit words; a refusal list of words that change or deny the value; no trailing words at all.
+Options: an allow-list of unit words; one refusal list; rules that read scale words and refuse a word only where it can change or deny the value.
 
-Choice: a refusal list in `qwen_math_rl.numerals`. Number words, scale and fraction words (`hundred`, `thousand`, `million`, `dozen`, `half`, `millones`, `medio`, `pico`), operators and connectives (`and`, `minus`, `y`, `menos`) and verdicts (`not`, `wrong`, `incorrect`, `incorrecto`) make the answer unreadable as a plain number. `percent` and `por ciento` moved to the percent suffix. An allow-list would refuse the open set of GSM8K units (`apples`, `cupcakes`, `laps`); no trailing words at all would refuse `18 dollars`.
+Choice: rules, in `qwen_math_rl.numerals`. A leading scale word of the task's language multiplies (`18 thousand` is 18000, `2,5 mil` is 2500); `and a half` and `y medio` add one half. Of the words left, at most three, a number, fraction or scale word (`nineteen`, `half`, `pico`, `bn`, `grand`, `decenas`) or a verdict (`not`, `wrong`, `incorrecto`) anywhere makes the answer unreadable; a counting noun (`dozen`, `docenas`, `score`, `gross`) does so only as the last word; an operator or connective (`times`, `minus`, `y`, `menos`, `veces`, `is`) only when another word follows that does not start a comparison (`as`, `more`, `más`). Plural fractions (`quarters`, `cuartos`) count objects. Summary tails (`in total`, `en total`, `de media`) and answer phrases (`is the answer`, `es la respuesta`) are removed first. An allow-list would refuse the open set of GSM8K units.
 
-Consequence: a scale word missing from the list is still stripped. English `thousand` is not a multiplier, so `18 thousand` against gold 18000 is a false negative; Spanish `mil` still multiplies. The `trailing_words` family in the exploit block probes the refusal in both languages.
+Consequence: a rescaled answer is now a well-formed scalar with the wrong value, not a format violation. `18 pairs` and `18 couple` read as 18: I treat them as units, like `18 dozen eggs`. A scale word of the other language is refused (`3 mil` in an English task, `3 thousand` in a Spanish one), and `18 caramelos y pico` is refused like `18 y pico`. The `scale_words`, `operator_words`, `verdict_words` and `unit_words` categories each hold wrong values the rule must refuse and right values it must pay, in both languages.
+
+## Commentary after a comma or `and` is not a second answer
+
+Context: to catch `18, maybe nineteen`, every piece after a separator counted as a candidate. That also counted `18, in total`, `18, I'm fairly confident` and `18 minutes and seconds` as two answers.
+
+Options: a longer filler-word list; count a comma or `and` piece only when it states or denies a value.
+
+Choice: both. A piece after `or`, `;`, a line break or a hedged parenthetical is always a candidate. A piece after a comma or `and` is one only if, once hedges are removed, it holds a digit, a LaTeX command, a number word or a verdict. The filler list also gains answer and total phrases (`final answer`, `in total`, `en total`), and a parenthetical of filler words is removed.
+
+Consequence: `18, not 19`, `18 and nineteen` and `18 y pico` still state two values; `18, see above` states one. A comma piece with a word I have not listed as a number or verdict (`18, several`) is commentary.
 
 ## Summary columns are means over categories
 
@@ -108,9 +118,9 @@ Context: the audit tables ended in pooled rates over all cases. Adding ten place
 
 Options: pooled rates; drop the summaries; unweighted means over categories.
 
-Choice: unweighted means of the per-category rates, over the categories that hold the cases a column counts. The header says how many categories enter.
+Choice: unweighted means of the per-category rates, over the categories that hold the cases a rate counts. Each table cell pairs the two error rates of its category (`wrong paid / right refused`, or `violations paid / right and compliant refused`), so a rule that refuses right answers shows in its own row. The last row is the mean, and its label says how many categories enter each side.
 
-Consequence: a summary no longer moves when one category gains templates. It still depends on which categories exist, so the README reads the per-category columns first and calls the summaries properties of the suite.
+Consequence: a summary no longer moves when one category gains templates. It still depends on which categories exist, so the README reads the per-category rows first and calls the summaries properties of the suite.
 
 ## MGSM-es source, licence and pin
 
