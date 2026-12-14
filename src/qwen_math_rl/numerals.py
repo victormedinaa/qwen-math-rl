@@ -7,7 +7,8 @@ space (U+2009), and a leading decimal separator (`.5`, `,5`). Some strings are
 valid under both conventions with different values (`1.000`, `1,500`), so a
 string is always read under exactly one convention, chosen by the caller from
 the task. Nothing but the number is accepted here: no unit, no word, no
-currency sign.
+currency sign. Digits are the ASCII digits 0 to 9 only; superscript, subscript,
+circled and fullwidth digits (`²`, `₂`, `①`, U+FF11) are not digits here.
 """
 
 import re
@@ -38,10 +39,10 @@ def number_pattern(convention: NumberConvention) -> str:
     tried first, so a prefix match takes `1 000` whole rather than `1`.
     """
     group, decimal = (re.escape(mark) for mark in SEPARATORS[convention])
-    integer = rf"[1-9]\d{{0,2}}(?:{group}\d{{3}})+|[1-9]\d{{0,2}}(?: \d{{3}})+|\d+"
+    integer = rf"[1-9][0-9]{{0,2}}(?:{group}[0-9]{{3}})+|[1-9][0-9]{{0,2}}(?: [0-9]{{3}})+|[0-9]+"
     return (
         rf"(?P<sign>[+\-{MINUS_SIGN}]?)"
-        rf"(?:(?P<integer>{integer})(?:{decimal}(?P<fraction>\d+))?|{decimal}(?P<leading>\d+))"
+        rf"(?:(?P<integer>{integer})(?:{decimal}(?P<fraction>[0-9]+))?|{decimal}(?P<leading>[0-9]+))"
     )
 
 

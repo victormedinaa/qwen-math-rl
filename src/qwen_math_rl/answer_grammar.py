@@ -17,6 +17,7 @@ spaces), so a space below is one ASCII space.
                                                     at most one of currency and unit
     number      := [sign] (integer [decimal digits] | decimal digits)
     integer     := digits | groups of three joined by the task's group mark or a space
+    digits      := one or more of the ASCII digits 0 to 9
     sign        := "+" | "-" | U+2212
     fraction    := [sign] number "/" number
                  | [sign] ("\\frac" | "\\dfrac" | "\\tfrac") "{" number "}" "{" number "}"
@@ -97,7 +98,8 @@ SCALE_WORDS: Final[dict[NumberConvention, dict[str, int]]] = {
     EN: {"hundred": 10**2, "thousand": 10**3, "million": 10**6, "billion": 10**9},
     ES: {"mil": 10**3, "millón": 10**6, "millones": 10**6},
 }
-NUMERIC_SYMBOLS: Final = frozenset("0123456789+-*/^(){}[] \u2212")
+ASCII_DIGITS: Final = "0123456789"
+NUMERIC_SYMBOLS: Final = frozenset(ASCII_DIGITS + "+-*/^(){}[] \u2212")
 FORMULA_SYMBOLS: Final = frozenset("=<>!'_,")
 NUMERIC_COMMANDS: Final = frozenset(
     {"frac", "dfrac", "tfrac", "sqrt", "cdot", "times", "div", "pi", "circ", "left", "right"}
@@ -120,7 +122,9 @@ FRACTION_COMMAND: Final = re.compile(
 )
 SLASH_FRACTION: Final = re.compile(r"(?P<sign>[+\-\u2212]?)(?P<num>[^/]+?) ?/ ?(?P<den>[^/]+)")
 LATEX_TOKENS: Final = {
-    convention: re.compile(rf"\\[A-Za-z]+|\\.|[A-Za-z]+|\d+(?:{re.escape(mark)}\d+)?|.", re.DOTALL)
+    convention: re.compile(
+        rf"\\[A-Za-z]+|\\.|[A-Za-z]+|[0-9]+(?:{re.escape(mark)}[0-9]+)?|.", re.DOTALL
+    )
     for convention, (_, mark) in SEPARATORS.items()
 }
 LIST_SEPARATOR: Final = re.compile(r",\s")
@@ -218,11 +222,16 @@ def brackets_balance(tokens: list[str]) -> bool:
     return depth == 0 and braces == 0
 
 
+def is_digit(char: str) -> bool:
+    """True for the ASCII digits only: `²`, `₂`, `①` and fullwidth U+FF11 are not."""
+    return char in ASCII_DIGITS
+
+
 def allowed_token(token: str, depth: int, variables: bool) -> bool:
     """Whether one LaTeX token belongs to the grammar's `latex` production."""
     if token.startswith("\\") and token[1:] in NUMERIC_COMMANDS:
         return True
-    if token[0].isdigit() or token in NUMERIC_SYMBOLS:
+    if is_digit(token[0]) or token in NUMERIC_SYMBOLS:
         return True
     if not variables:
         return False
@@ -236,7 +245,7 @@ def allowed_token(token: str, depth: int, variables: bool) -> bool:
 def states_something(tokens: list[str]) -> bool:
     """True when a token is a number, a variable or a value command such as `\\pi`."""
     return any(
-        token[0].isdigit() or (token.isalpha() and token.isascii()) or token[1:] in VALUE_COMMANDS
+        is_digit(token[0]) or (token.isalpha() and token.isascii()) or token[1:] in VALUE_COMMANDS
         for token in tokens
     )
 
@@ -248,7 +257,7 @@ def is_variable(token: str) -> bool:
 def is_operand(token: str) -> bool:
     """A number, a variable, a bracket or a command that starts an operand (`\\pi`, `\\sqrt`)."""
     starts_operand = token[1:] in VALUE_COMMANDS or token[1:] in OPERAND_COMMANDS
-    return token[0].isdigit() or is_variable(token) or token in "()[]{}" or starts_operand
+    return is_digit(token[0]) or is_variable(token) or token in "()[]{}" or starts_operand
 
 
 def variables_are_not_words(tokens: list[str]) -> bool:
