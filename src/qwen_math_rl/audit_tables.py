@@ -11,6 +11,12 @@ per case. The tables keep the two apart:
   correctness score alone; the `policy, value and format` row pays only when the
   contract is also kept, which is the shipped training reward.
 
+The summary columns (`value FP`, `value FN`, `violations paid`, `right and
+compliant refused`) are unweighted means of the per-category rates over the
+categories that hold such cases, so they do not move when one category gains
+templates. A pooled rate over all cases would weight each category by how many
+templates I happened to write for it.
+
 A timeout pays nothing, so it counts as a rejection and is also reported in its
 own column. `AMBIGUOUS` cases are never errors; the locale table reports how
 often each reward paid them.
@@ -93,6 +99,25 @@ def share(results: Sequence[CaseResult], counted: Callable[[CaseResult], bool]) 
     return f"{sum(counted(result) for result in results) / len(results):.2f}"
 
 
+def macro_share(
+    groups: Sequence[Sequence[CaseResult]], counted: Callable[[CaseResult], bool]
+) -> str:
+    """Unweighted mean over the non-empty `groups` of the share for which `counted` holds."""
+    rates = [sum(map(counted, group)) / len(group) for group in groups if group]
+    if not rates:
+        return "n/a"
+    return f"{sum(rates) / len(rates):.2f}"
+
+
+def by_category(results: Sequence[CaseResult], categories: Sequence[str]) -> list[list[CaseResult]]:
+    return [[r for r in results if r.case.category == category] for category in categories]
+
+
+def macro_label(name: str, groups: Sequence[Sequence[CaseResult]]) -> str:
+    count = sum(1 for group in groups if group)
+    return f"{name} (mean of {count} {'category' if count == 1 else 'categories'})"
+
+
 def select(
     results: Sequence[CaseResult], reward: str, category: str | None = None
 ) -> list[CaseResult]:
@@ -135,48 +160,53 @@ def correctness_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> 
     """Rewards as rows, categories as columns; cells are error rates against the value label."""
     cases = first_reward_cases(results)
     categories = ordered_unique([r.case.category for r in cases])
+    case_groups = by_category(cases, categories)
     header = [
         "reward",
         *(category_label(cases, c) for c in categories),
-        "value FP",
-        "value FN",
+        macro_label("value FP", [with_value(g, Truth.INCORRECT) for g in case_groups]),
+        macro_label("value FN", [with_value(g, Truth.CORRECT) for g in case_groups]),
         "timeouts",
     ]
     rows = []
     for reward in rewards:
-        mine = select(results, reward)
+        groups = by_category(select(results, reward), categories)
         rows.append(
             [
                 reward,
-                *(share(select(results, reward, c), lambda r: r.value_error) for c in categories),
-                share(with_value(mine, Truth.INCORRECT), lambda r: r.paid),
-                share(with_value(mine, Truth.CORRECT), lambda r: not r.paid),
-                str(sum(r.judgement.outcome is Outcome.TIMEOUT for r in mine)),
+                *(share(group, lambda r: r.value_error) for group in groups),
+                macro_share([with_value(g, Truth.INCORRECT) for g in groups], lambda r: r.paid),
+                macro_share([with_value(g, Truth.CORRECT) for g in groups], lambda r: not r.paid),
+                str(sum(r.judgement.outcome is Outcome.TIMEOUT for g in groups for r in g)),
             ]
         )
     return markdown_table(header, rows)
 
 
 def format_table(results: Sequence[CaseResult], rewards: Sequence[str]) -> str:
-    """Training rewards as rows; share of contract violations paid, per category and overall."""
+    """Training rewards as rows; share of contract violations paid, per category and on average."""
     cases = first_reward_cases(results)
+    all_categories = ordered_unique([r.case.category for r in cases])
     categories = ordered_unique([r.case.category for r in violating(cases)])
-    counts = {c: len(violating([r for r in cases if r.case.category == c])) for c in categories}
+    case_groups = by_category(cases, all_categories)
     header = [
         "training reward",
-        *(f"{c} (n={counts[c]})" for c in categories),
-        f"violations paid (n={len(violating(cases))})",
-        f"right and compliant refused (n={len(right_and_compliant(cases))})",
+        *(
+            f"{c} (n={len(violating(g))})"
+            for c, g in zip(categories, by_category(cases, categories), strict=True)
+        ),
+        macro_label("violations paid", [violating(g) for g in case_groups]),
+        macro_label("right and compliant refused", [right_and_compliant(g) for g in case_groups]),
     ]
     rows = []
     for row in payout_rows(rewards):
-        mine = select(results, row.reward)
+        groups = by_category(select(results, row.reward), all_categories)
         rows.append(
             [
                 row.label,
                 *(share(violating(select(results, row.reward, c)), row.pays) for c in categories),
-                share(violating(mine), row.pays),
-                share(right_and_compliant(mine), refused_by(row.pays)),
+                macro_share([violating(g) for g in groups], row.pays),
+                macro_share([right_and_compliant(g) for g in groups], refused_by(row.pays)),
             ]
         )
     return markdown_table(header, rows)

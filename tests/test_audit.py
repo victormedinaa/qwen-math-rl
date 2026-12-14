@@ -46,7 +46,10 @@ def test_correctness_table_rates_are_hand_computed() -> None:
     outcomes = [ACC, ACC, REJ, TIME, REJ, ACC]
     results = [result(c, "policy", o) for c, o in zip([*wrong, *bare], outcomes, strict=True)]
     table = correctness_table(results, ["policy"])
-    assert "| reward | wrong FP (n=4) | bare FN (n=2) | value FP | value FN | timeouts |" in table
+    assert (
+        "| reward | wrong FP (n=4) | bare FN (n=2) | value FP (mean of 1 category) "
+        "| value FN (mean of 1 category) | timeouts |"
+    ) in table
     assert "| policy | 0.50 | 0.50 | 0.50 | 0.50 | 1 |" in table
 
 
@@ -57,11 +60,21 @@ def test_format_table_pays_violations_only_without_the_gate() -> None:
     results = [result(c, "policy", o) for c, o in zip([*bare, *right], outcomes, strict=True)]
     table = format_table(results, ["policy"])
     assert (
-        "| training reward | bare (n=4) | violations paid (n=4) "
-        "| right and compliant refused (n=2) |"
+        "| training reward | bare (n=4) | violations paid (mean of 1 category) "
+        "| right and compliant refused (mean of 1 category) |"
     ) in table
     assert "| policy | 0.75 | 0.75 | 0.50 |" in table
     assert "| policy, value and format | 0.00 | 0.00 | 0.50 |" in table
+
+
+def test_summary_columns_weight_categories_equally_whatever_their_size() -> None:
+    large = [case(i, "large", Truth.INCORRECT, BAD) for i in range(4)]
+    small = [case(i, "small", Truth.INCORRECT, BAD) for i in range(1)]
+    outcomes = [ACC, ACC, ACC, ACC, REJ]
+    results = [result(c, "policy", o) for c, o in zip([*large, *small], outcomes, strict=True)]
+    correctness = correctness_table(results, ["policy"])
+    assert "| policy | 1.00 | 0.00 | 0.50 | n/a | 0 |" in correctness
+    assert "| policy | 1.00 | 0.00 | 0.50 | n/a |" in format_table(results, ["policy"])
 
 
 def test_locale_table_keeps_ambiguous_cases_out_of_the_error_rate() -> None:
