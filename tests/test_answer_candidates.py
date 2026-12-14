@@ -86,3 +86,43 @@ def test_alternatives_without_digits_are_candidates(
     text: str, spec: AnswerSpec, expected: list[str]
 ) -> None:
     assert answer_candidates(text, spec) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "spec", "expected"),
+    [
+        ("18, in total", SCALAR, ["18"]),
+        ("18, final answer", SCALAR, ["18"]),
+        ("18 (final answer)", SCALAR, ["18"]),
+        ("18, I'm fairly confident", SCALAR, ["18"]),
+        ("18 dollars, which is the total", SCALAR, ["18 dollars"]),
+        ("18 minutes and seconds", SCALAR, ["18 minutes"]),
+        ("exactly 18", SCALAR, ["18"]),
+        ("18 and a half", SCALAR, ["18 and a half"]),
+        ("18, en total", SPANISH, ["18"]),
+        ("18 (respuesta final)", SPANISH, ["18"]),
+        ("exactamente 18", SPANISH, ["18"]),
+        ("18 y medio", SPANISH, ["18 y medio"]),
+    ],
+)
+def test_commentary_after_a_comma_or_and_is_not_a_candidate(
+    text: str, spec: AnswerSpec, expected: list[str]
+) -> None:
+    assert answer_candidates(text, spec) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "spec", "expected"),
+    [
+        ("18, not 19", SCALAR, ["18", "not 19"]),
+        ("18 and nineteen", SCALAR, ["18", "nineteen"]),
+        ("18, wrong", SCALAR, ["18", "wrong"]),
+        ("18 y pico", SPANISH, ["18", "pico"]),
+        ("18 caramelos y pico", SPANISH, ["18 caramelos", "pico"]),
+        ("18, o diecinueve", SPANISH, ["18", "diecinueve"]),
+    ],
+)
+def test_a_comma_or_and_piece_that_states_a_value_is_a_candidate(
+    text: str, spec: AnswerSpec, expected: list[str]
+) -> None:
+    assert answer_candidates(text, spec) == expected

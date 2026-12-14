@@ -130,3 +130,45 @@ def test_scaled_answer_is_paid_at_its_scaled_value_only(
     assert shipped(completions, answer=[gold], answer_type=SCALAR) == [0.0]
     assert shipped(completions, answer=[value], answer_type=SCALAR) == [1.0]
     assert contract_reward(locale)(completions, answer_type=SCALAR) == [1.0]
+
+
+ES = NumberConvention.ES
+RIGHT_ANSWERS_WITH_WORDS = [
+    (EN, "18", "18 times"),
+    (EN, "18", "18 times as many"),
+    (EN, "18", "18 quarters"),
+    (EN, "18", "18, in total"),
+    (EN, "18", "18 dollars, which is the total"),
+    (EN, "18", "18, final answer"),
+    (EN, "18", "18 (final answer)"),
+    (EN, "18", "18 is the answer"),
+    (EN, "18", "18 is correct"),
+    (EN, "18", "18, I'm fairly confident"),
+    (EN, "18", "18 one-way tickets"),
+    (EN, "18", "18 half-hour sessions"),
+    (EN, "18", "18 dozen eggs"),
+    (EN, "18", "18 minutes and seconds"),
+    (EN, "18", "exactly 18"),
+    (EN, "18000", "18 thousand"),
+    (EN, "18.5", "18 and a half"),
+    (ES, "18", "18 años"),
+    (ES, "18", "18 días"),
+    (ES, "18", "18 kilómetros"),
+    (ES, "18", "18 cuartos"),
+    (ES, "18", "18 de media"),
+    (ES, "18", "18 más"),
+    (ES, "18", "18, en total"),
+    (ES, "18", "18 es la respuesta"),
+    (ES, "18", "la respuesta es 18"),
+    (ES, "18.5", "18 y medio"),
+]
+
+
+@pytest.mark.parametrize(("locale", "gold", "answer"), RIGHT_ANSWERS_WITH_WORDS)
+def test_shipped_reward_pays_right_answers_with_trailing_words(
+    worker: MathVerifyWorker, locale: NumberConvention, gold: str, answer: str
+) -> None:
+    shipped = value_and_format_reward(build_answer_reward("policy", worker), locale)
+    completions = as_completions(WELL_FORMED.format(answer))
+    assert shipped(completions, answer=[gold], answer_type=SCALAR) == [1.0]
+    assert contract_reward(locale)(completions, answer_type=SCALAR) == [1.0]
