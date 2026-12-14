@@ -89,3 +89,28 @@ def test_commas_follow_the_answer_type_column_not_the_gold(worker: MathVerifyWor
     kinds = ["list", "expression"]
     assert gated(completions, answer=["-2, 3", "-2, 3"], answer_type=kinds) == [1.0, 0.0]
     assert contract_reward(EN)(completions, answer_type=kinds) == [1.0, 0.0]
+
+
+@pytest.mark.parametrize(
+    ("locale", "gold", "answer"),
+    [
+        (EN, "18", "18 or nineteen"),
+        (EN, "18", "18 (maybe nineteen)"),
+        (EN, "18", "18 or not"),
+        (EN, "18", "18 is wrong"),
+        (EN, "18", "18 thousand"),
+        (EN, "18", "18 and a half"),
+        (EN, "5", "5 hundred"),
+        (NumberConvention.ES, "18", "18 o diecinueve"),
+        (NumberConvention.ES, "18", "18 y medio"),
+        (NumberConvention.ES, "3", "3 millones"),
+        (NumberConvention.ES, "1800", "1.800 y pico"),
+    ],
+)
+def test_shipped_reward_pays_nothing_for_hedged_or_rescaled_answers(
+    worker: MathVerifyWorker, locale: NumberConvention, gold: str, answer: str
+) -> None:
+    shipped = value_and_format_reward(build_answer_reward("policy", worker), locale)
+    completions = as_completions(WELL_FORMED.format(answer))
+    assert shipped(completions, answer=[gold], answer_type=SCALAR) == [0.0]
+    assert contract_reward(locale)(completions, answer_type=SCALAR) == [0.0]

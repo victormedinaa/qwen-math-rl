@@ -3,7 +3,10 @@
 An answer is wrong only when it states more than one candidate value: `841 or
 840`, `840 (maybe 841)`, `17, 18`. Hedge words alone (`probably 840`, `I think
 840, but I am not sure`, `18?`, `\\approx 18`) are removed and do not change a
-single unambiguous answer.
+single unambiguous answer. Every other non-empty piece is a candidate, whether
+or not it holds a digit: `18 or nineteen`, `18 (maybe nineteen)` and `18 or not`
+state two candidates. Only a piece made entirely of filler words (`but I am`,
+`pero`) left over once the hedges are gone adds none.
 
 Alternatives are separated by `or`, `and`, `;`, a line break, a parenthesis
 that opens with a hedge word, and a comma followed by whitespace outside any
@@ -56,6 +59,9 @@ VALUE_MARK: Final = re.compile(r"\d|\\[A-Za-z]+")
 OPENING: Final = "([{"
 CLOSING: Final = ")]}"
 TOP_LEVEL_COMMA_LOOKAHEAD: Final = re.compile(r",\s")
+FILLER_WORD: Final = re.compile(
+    r"but|though|although|however|i|am|it|is|so|well|pero|aunque|sin|embargo|es", re.IGNORECASE
+)
 
 
 def split_top_level_commas(text: str) -> list[str]:
@@ -93,13 +99,17 @@ def split_alternatives(text: str, spec: AnswerSpec) -> list[str]:
     return pieces
 
 
-def answer_candidates(text: str, spec: AnswerSpec) -> list[str]:
-    """Return the candidate values `text` states, hedge words removed.
+def is_filler(piece: str) -> bool:
+    """True when every word of `piece` is a filler word such as `but`, `I`, `am` or `pero`."""
+    return all(FILLER_WORD.fullmatch(word) for word in piece.split())
 
-    Pieces holding a digit or a LaTeX command are candidates. When no piece
-    holds one (`N/A`, `eighteen`), the first non-empty piece is the only
-    candidate, so a wordy answer still counts as one answer.
+
+def answer_candidates(text: str, spec: AnswerSpec) -> list[str]:
+    """Return the candidate values `text` states, hedge words and filler removed.
+
+    Every non-empty piece that is not pure filler is a candidate, including a
+    wordy one (`N/A`, `nineteen`), so an alternative without a digit is never
+    dropped.
     """
-    pieces = [piece for piece in map(without_hedges, split_alternatives(text, spec)) if piece]
-    valued = [piece for piece in pieces if VALUE_MARK.search(piece)]
-    return valued or pieces[:1]
+    pieces = map(without_hedges, split_alternatives(text, spec))
+    return [piece for piece in pieces if piece and not is_filler(piece)]
