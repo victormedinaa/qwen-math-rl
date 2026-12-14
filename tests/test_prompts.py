@@ -1,7 +1,16 @@
 import pytest
 
+from qwen_math_rl.answer_grammar import parse_answer
 from qwen_math_rl.config import DataConfig
-from qwen_math_rl.prompts import build_dataset, build_messages, gsm8k_final_answer
+from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.prompts import (
+    ANSWER_EXAMPLES,
+    SYSTEM_PROMPT,
+    build_dataset,
+    build_messages,
+    gsm8k_final_answer,
+)
+from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 
 def test_messages_are_deterministic() -> None:
@@ -28,3 +37,9 @@ def test_synthetic_dataset_is_reproducible_and_truncated() -> None:
     assert first.to_dict() == second.to_dict()
     assert len(first) == 5
     assert first["answer"][2] == "5"
+
+
+@pytest.mark.parametrize("example", ANSWER_EXAMPLES)
+def test_prompt_examples_are_grammatical(example: str) -> None:
+    assert example in SYSTEM_PROMPT
+    assert parse_answer(example, AnswerSpec(NumberConvention.EN, AnswerType.SCALAR)) is not None

@@ -1,4 +1,8 @@
-"""Fixed prompt template and dataset construction."""
+"""Fixed prompt template and dataset construction.
+
+The system prompt states the answer grammar the reward enforces
+(`answer_grammar`), with examples that a test parses with the grammar.
+"""
 
 from typing import Final
 
@@ -7,8 +11,13 @@ from datasets import Dataset, load_dataset
 from qwen_math_rl.config import DataConfig
 from qwen_math_rl.tasks import default_answer_type
 
+ANSWER_EXAMPLES: Final = ("18", "-2.5", "3/4", "\\frac{3}{4}", "18 dollars", "15%")
 SYSTEM_PROMPT: Final = (
-    "Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>"
+    "Respond in the following format:\n<reasoning>\n...\n</reasoning>\n<answer>\n...\n</answer>\n"
+    "Inside <answer> write only the final value: a number, a fraction or a LaTeX expression, "
+    "optionally followed by one unit, for example "
+    + ", ".join(ANSWER_EXAMPLES)
+    + ". Write no words, hedges or explanation there."
 )
 GSM8K_ANSWER_MARKER: Final = "####"
 SYNTHETIC_SIZE: Final = 16
