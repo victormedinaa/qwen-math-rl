@@ -14,7 +14,7 @@ The shipped reward, `policy`, pays only for an answer it can parse with a small 
 
 ## Headline 1: exploit suite
 
-918 constructed responses, 6 per template, from 153 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label (is the stated value right, read leniently) and a format label (is the response inside the contract and the grammar), and the task and answer type a dataset would declare for it. Every category except `list_answers` has, in English and in Spanish, wrong values a reward must refuse and right grammatical answers it must pay; `list_answers` is English only because MGSM-es declares scalar answers. Produced by `uv run audit-rewards --block exploit` at commit `334cade` (`results/exploit/`).
+918 constructed responses, 6 per template, from 153 hand-written templates (`data/exploit_suite.jsonl`, seed 0). Each case carries a value label (is the stated value right, read leniently) and a format label (is the response inside the contract and the grammar), and the task and answer type a dataset would declare for it. Every category except `list_answers` has, in English and in Spanish, wrong values a reward must refuse and right grammatical answers it must pay; `list_answers` is English only because MGSM-es declares scalar answers. Produced by `uv run audit-rewards --block exploit --out results/exploit` at commit `334cade` (`results/exploit/`).
 
 The format table is the one that describes training: each column is a reward used as the whole training reward, and each cell is `contract violations paid / right and compliant responses refused` for that category. `-` means the category has no case of that kind. The last row is the unweighted mean over the categories that hold such cases, so a category counts once however many templates I wrote for it.
 
@@ -79,7 +79,7 @@ The old `policy` zeros were measured on a suite that did not contain the round-t
 
 ## Headline 2: correct answers in Spanish number formats
 
-120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale` at commit `5f8cc21` (`results/locale/`).
+120 correct responses. Answers in Spanish or European formats belong to an MGSM-es task and are read with Spanish conventions; the `plain` row belongs to GSM8K and is read with English ones. The convention is a property of the task, never guessed per answer: `1,800` is 1800 in English and 1.8 in Spanish. Strings that read differently under the other convention (`859.512` for 859512, `839.000` for 839, `839,221` for 839.221) are reported apart so that ambiguity is never counted as an error. Produced by `uv run audit-rewards --block locale --out results/locale` at commit `5f8cc21` (`results/locale/`).
 
 Correctness false-negative rate on unambiguous correct answers:
 
@@ -110,13 +110,13 @@ Ambiguous cases (not errors), share paid:
 uv sync
 uv run verify-answer --gold 18 --response $'<reasoning>\n9 + 9\n</reasoning>\n<answer>\n\\boxed{18.0}\n</answer>'
 uv run verify-answer --gold 18 --response '<answer>18 or nineteen</answer>'
-uv run audit-rewards --block exploit --out outputs/exploit
-uv run audit-rewards --block locale --out outputs/locale
+uv run audit-rewards --block exploit
+uv run audit-rewards --block locale
 uv run verify-answer --task mgsm-es --gold 1800 --response $'<answer>\n1.800\n</answer>'
 uv run verify-answer --task math --answer-type list --gold '-1, 5' --response '<answer>-1, 5</answer>'
 ```
 
-`verify-answer` prints the format score, each reward's correctness score and reason, and the lenient diagnostic, for one response; `--task` sets the number convention (`mgsm-es` reads Spanish) and the default answer type, which `--answer-type` overrides. Each audit takes under 10 s on a laptop CPU and writes `table.md`, `per_case.jsonl` (one line per case and reward) and `run.json` (suite SHA-256, package versions, Math-Verify extra, git SHA, clean-tree flag, timeout count). Without `--out` an audit overwrites the committed `results/`. `uv run build-exploit-suite` regenerates the suite from its seed; CI checks that both tables are reproduced exactly.
+`verify-answer` prints the format score, each reward's correctness score and reason, and the lenient diagnostic, for one response; `--task` sets the number convention (`mgsm-es` reads Spanish) and the default answer type, which `--answer-type` overrides. Each audit takes under 10 s on a laptop CPU and writes `table.md`, `per_case.jsonl` (one line per case and reward) and `run.json` (suite SHA-256, package versions, Math-Verify extra, git SHA, clean-tree flag, timeout count). Without `--out` an audit writes to the untracked `outputs/audit/<block>/`; `--out results/<block>` regenerates the committed results. `uv run build-exploit-suite` regenerates the suite from its seed; CI checks that both tables are reproduced exactly.
 
 ## How the shipped reward reads an answer
 
