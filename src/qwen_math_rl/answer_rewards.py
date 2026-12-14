@@ -18,6 +18,7 @@ from typing import Final, Literal, Protocol, get_args
 
 from trl.rewards import accuracy_reward
 
+from qwen_math_rl.answer_values import has_words_outside_latex
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.lenient_answer import lenient_candidates
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
@@ -26,8 +27,6 @@ from qwen_math_rl.tasks import AnswerSpec, AnswerType
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
 REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
 LAST_NUMBER: Final = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
-LATEX_COMMAND: Final = re.compile(r"\\[A-Za-z]+")
-LETTER: Final = re.compile(r"[A-Za-z]")
 GOLD_CONVENTION: Final = NumberConvention.EN
 
 
@@ -188,7 +187,7 @@ class PolicyVerifier:
             )
         if looks_like_number(answer):
             return rejected(f"number not valid under the task convention ({reference.locale})")
-        if LETTER.search(LATEX_COMMAND.sub("", answer)):
+        if has_words_outside_latex(answer):
             return rejected("answer is not a number or expression")
         return self._symbolic(answer, reference.gold)
 

@@ -47,14 +47,19 @@ def is_placeholder(answer: str) -> bool:
     return PLACEHOLDER.fullmatch(normalise_number_text(answer).rstrip(".:").strip()) is not None
 
 
+def has_words_outside_latex(answer: str) -> bool:
+    """True when a letter is left once LaTeX commands such as `\\frac` are removed."""
+    return LETTER.search(LATEX_COMMAND.sub("", answer)) is not None
+
+
 def is_scalar(answer: str, locale: NumberConvention) -> bool:
     """A plain number under `locale`, or a numeric expression with no word in it."""
     if parse_plain_number(answer, locale) is not None:
         return True
     if looks_like_number(answer):
         return False
-    words_left = LETTER.search(LATEX_COMMAND.sub("", normalise_number_text(answer)))
-    return VALUE_MARK.search(answer) is not None and words_left is None
+    words_left = has_words_outside_latex(normalise_number_text(answer))
+    return VALUE_MARK.search(answer) is not None and not words_left
 
 
 def is_expression(answer: str) -> bool:
