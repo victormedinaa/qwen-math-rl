@@ -99,12 +99,14 @@ def test_run_audit_writes_tables_cases_and_provenance(tmp_path: Path) -> None:
     write_suite(cases, suite)
     request = AuditRequest(suite, Block.EXPLOIT, ("exact-match", "policy"), 5.0, tmp_path / "out")
     table = run_audit(request)
-    assert "| bare | 0 | 1 | - / 0.00 | - / 0.00 |" in table
-    assert "| wrong | 1 | 0 | 0.00 / - | 0.00 / - |" in table
+    assert "| category | n wrong | n right | exact-match | policy | lenient (diagnostic) |" in table
+    assert "| bare | 0 | 1 | - / 0.00 | - / 0.00 | - / 0.00 |" in table
+    assert "| wrong | 1 | 0 | 0.00 / - | 0.00 / - | 0.00 / - |" in table
+    assert "| exact-match | policy | policy, value and format |" in table
     assert "| bare | 1 | 0 | 1.00 / - | 1.00 / - | 0.00 / - |" in table
     assert (tmp_path / "out" / "table.md").read_text() == table
     lines = (tmp_path / "out" / "per_case.jsonl").read_text().splitlines()
-    assert len(lines) == 4
+    assert len(lines) == 6
     assert json.loads(lines[0])["format_score"] == "violated"
     record = json.loads((tmp_path / "out" / "run.json").read_text())
     assert record["versions"]["math-verify"] == "0.9.0"
@@ -120,5 +122,6 @@ def test_locale_audit_adds_the_english_only_policy_column(tmp_path: Path) -> Non
     write_suite([spanish], suite)
     request = AuditRequest(suite, Block.LOCALE, ("policy",), 5.0, tmp_path / "out")
     table = run_audit(request)
-    assert "| format | n correct | FN policy | FN policy-en-only | n ambiguous |" in table
-    assert "| dot | 1 | 0.00 | 1.00 | 0 |" in table
+    header = "| format | n correct | FN policy | FN lenient (diagnostic) | FN policy-en-only |"
+    assert header in table
+    assert "| dot | 1 | 0.00 | 0.00 | 1.00 | 0 |" in table

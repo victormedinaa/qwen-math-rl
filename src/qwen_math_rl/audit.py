@@ -2,10 +2,12 @@
 
 Each case gets every reward's correctness score and one format score from the
 answer contract; `audit_tables` explains how the tables count them. Every
-reward reads an answer under the convention of the case's task. The locale
-table adds one column, `policy-en-only`, that scores the policy with English
-conventions whatever the task: the shipped behaviour before the convention
-became a task setting, kept so both versions are reported.
+reward reads an answer under the convention of the case's task. Both blocks add
+the column `lenient (diagnostic)`, which reads values whatever their form and is
+never a reward (`lenient_diagnostic`). The locale table adds one more column,
+`policy-en-only`, that scores the policy with English conventions whatever the
+task: the shipped behaviour before the convention became a task setting, kept
+so both versions are reported.
 """
 
 import argparse
@@ -37,6 +39,7 @@ from qwen_math_rl.audit_tables import (
 )
 from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.exploit_suite import DEFAULT_SUITE, load_suite
+from qwen_math_rl.lenient_diagnostic import DIAGNOSTIC_COLUMN, LenientValueDiagnostic
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.provenance import git_sha, package_versions, tracked_files_clean
 from qwen_math_rl.rewards import keeps_contract
@@ -149,11 +152,12 @@ def run_record(
 
 
 def build_scorers(request: AuditRequest, worker: MathVerifyWorker) -> dict[str, Scorer]:
-    """One scorer per requested reward, plus `policy-en-only` in the locale block."""
+    """One scorer per requested reward, the lenient diagnostic, and `policy-en-only` for locale."""
     rewards = {name: build_answer_reward(name, worker) for name in request.rewards}
     scorers: dict[str, Scorer] = {
         name: under_task_locale(reward) for name, reward in rewards.items()
     }
+    scorers[DIAGNOSTIC_COLUMN] = under_task_locale(LenientValueDiagnostic(worker))
     if request.block is Block.LOCALE and "policy" in rewards:
         scorers[ENGLISH_ONLY_COLUMN] = under_english(rewards["policy"])
     return scorers

@@ -9,7 +9,9 @@ per case. The tables keep the two apart:
   `INCORRECT` cases the reward pays (false positives) and the share of
   `CORRECT` cases it refuses (false negatives). A rule that refuses too much
   shows up in the second rate of its own category.
-- format: categories as rows, training rewards as columns. Each cell holds
+  The lenient diagnostic appears here as one more column.
+- format: categories as rows, training rewards as columns; the diagnostic is
+  not a reward and is left out. Each cell holds
   `violations paid / right and compliant refused`. The four library rewards
   and `policy` pay their correctness score alone; `policy, value and format`
   pays only when the contract is also kept, which is the shipped training
@@ -30,7 +32,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from qwen_math_rl.answer_rewards import Judgement, Outcome
+from qwen_math_rl.answer_rewards import REWARD_NAMES, Judgement, Outcome
 from qwen_math_rl.suite_schema import Compliance, SuiteCase, Truth
 
 GATED_POLICY_ROW: Final = "policy, value and format"
@@ -261,7 +263,7 @@ def exploit_tables(results: Sequence[CaseResult], rewards: Sequence[str]) -> str
         f"{correctness_table(results, rewards)}\n"
         "Format, per category, for each reward used as the whole training reward: "
         "contract violations paid / right and compliant responses refused.\n\n"
-        f"{format_table(results, rewards)}"
+        f"{format_table(results, [r for r in rewards if r in REWARD_NAMES])}"
     )
 
 
