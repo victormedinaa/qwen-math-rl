@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from qwen_math_rl.numerals import NumberConvention, parse_plain_number
+from qwen_math_rl.numerals import NumberConvention, read_number
 from qwen_math_rl.tasks import Problem, TaskName, default_answer_type
 
 LOGGER = logging.getLogger(__name__)
@@ -90,7 +90,7 @@ def parse_line(line: str, number: int) -> Problem:
         raise ValueError(f"line {number}: expected {FIELDS_PER_LINE} tab-separated fields")
     question, answer = (field.strip() for field in fields)
     gold = answer.replace(",", "")
-    if parse_plain_number(gold, NumberConvention.EN) is None:
+    if read_number(gold, NumberConvention.EN) is None:
         raise ValueError(f"line {number}: answer {answer!r} is not a number")
     return Problem(question, gold, TASK, default_answer_type(TASK))
 

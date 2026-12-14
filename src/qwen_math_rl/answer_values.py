@@ -23,12 +23,12 @@ import re
 from typing import Final
 
 from qwen_math_rl.answer_candidates import VALUE_MARK, split_top_level_commas
-from qwen_math_rl.numerals import (
-    NumberConvention,
+from qwen_math_rl.lenient_numerals import (
     looks_like_number,
     normalise_number_text,
     parse_plain_number,
 )
+from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 PLACEHOLDER: Final = re.compile(

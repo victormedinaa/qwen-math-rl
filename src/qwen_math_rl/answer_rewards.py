@@ -21,7 +21,8 @@ from trl.rewards import accuracy_reward
 from qwen_math_rl.answer_values import has_words_outside_latex
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.lenient_answer import lenient_candidates
-from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
+from qwen_math_rl.lenient_numerals import looks_like_number, parse_plain_number
+from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]

@@ -46,7 +46,7 @@ VERIFIER_TABLE = [
     ("1800", tagged("1 800"), True, True),
     ("1800", tagged("1\\,800"), True, True),
     ("-5", tagged("-5"), True, True),
-    ("0.5", tagged(".5"), False, False),
+    ("0.5", tagged(".5"), True, True),
     ("0.5", tagged("0.50"), True, True),
     ("15", tagged("15%"), True, True),
     ("\\frac{3}{4}", tagged("0.75"), True, True),
