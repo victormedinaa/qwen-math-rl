@@ -35,7 +35,12 @@ spaces), so a space below is one ASCII space.
 (`18 \\text{ dollars}`). A `latex` answer under `SCALAR` has no variable. A
 `text` word is one word of letters, or a letter in parentheses (`\\text{(C)}`),
 and never a placeholder word (`PLACEHOLDER_WORDS`). Every bracket balances and
-every `{}` group holds something.
+every `{}` group holds something; a `\\text{}` group in a quantity holds exactly
+one unit or scale word, so `18\\text{}` and `\\text{1}8` are refused. In a
+`latex` answer every operator (a sign, `* / ^ _ = < > ,`, `\\times`, `\\cdot`,
+`\\div` and the relations) is followed by an operand, only a sign may open the
+answer, and every `\\left` is paired with a later `\\right`, each followed by a
+bracket: `18 +`, `18^`, `18 \\times` and `\\left 18` are refused.
 
 A quantity's value is its number times the scale (`18 thousand` is 18000,
 `2,5 mil` is 2500); the unit and the currency never change it, so `15 %` is
@@ -112,6 +117,11 @@ FORMULA_COMMANDS: Final = word_set(
 )
 VALUE_COMMANDS: Final = frozenset({"pi", "infty"})
 OPERAND_COMMANDS: Final = frozenset({"frac", "dfrac", "tfrac", "sqrt", "left"})
+SIGNS: Final = frozenset({"+", "-", "\u2212"})
+INFIX_SYMBOLS: Final = frozenset("*/^_=<>,")
+INFIX_COMMANDS: Final = word_set("times cdot div le leq ge geq ne neq cup cap")
+PREFIX_COMMANDS: Final = (NUMERIC_COMMANDS | FORMULA_COMMANDS) - INFIX_COMMANDS - {"right"}
+SIZED_DELIMITERS: Final = frozenset({"\\left", "\\right"})
 PLACEHOLDER_WORDS: Final = frozenset(
     {"tbd", "tba", "na", "n/a", "unknown", "answer", "desconocido", "respuesta", "pending"}
 )
@@ -174,9 +184,29 @@ def is_unit(tail: str, convention: NumberConvention) -> bool:
     return tail.startswith(" ") and tail[1:].lower() in UNIT_WORDS[convention]
 
 
+def unwrap_unit_text(text: str, convention: NumberConvention) -> str:
+    """Replace `\\text{ unit}` by ` unit` when the braces hold one unit or scale word.
+
+    Any other `\\text{}` group, empty or holding a digit as in `\\text{1}8`, is
+    left in place, so the quantity production refuses it.
+    """
+
+    def unwrap(match: re.Match[str]) -> str:
+        word = match[1].strip()
+        lowered = word.lower()
+        allowed = (
+            lowered in UNIT_WORDS[convention]
+            or lowered in SCALE_WORDS[convention]
+            or word in UNIT_SYMBOLS
+        )
+        return f" {match[1]}" if allowed else match[0]
+
+    return LATEX_TEXT.sub(unwrap, text)
+
+
 def read_quantity(text: str, convention: NumberConvention) -> GrammaticalAnswer | None:
     """`[currency] number [scale] [unit]`, or None."""
-    text = " ".join(LATEX_TEXT.sub(r" \1", text).split())
+    text = " ".join(unwrap_unit_text(text, convention).split())
     currency = CURRENCY.match(text)
     start = currency.end() if currency else 0
     number = NUMBERS[convention].match(text, start)
@@ -278,6 +308,64 @@ def variables_are_not_words(tokens: list[str]) -> bool:
     return True
 
 
+def is_operator(token: str) -> bool:
+    """A sign or an infix symbol or command (`*`, `^`, `=`, `,`, `\\times`, `\\le`)."""
+    infix_command = token.startswith("\\") and token[1:] in INFIX_COMMANDS
+    return token in SIGNS or token in INFIX_SYMBOLS or infix_command
+
+
+def starts_operand(token: str) -> bool:
+    """A number, a variable, an opening bracket or a command that opens an operand."""
+    prefix_command = token.startswith("\\") and token[1:] in PREFIX_COMMANDS
+    return is_digit(token[0]) or is_variable(token) or token in "([{" or prefix_command
+
+
+def operators_have_operands(marks: list[str]) -> bool:
+    """False when an operator dangles, as in `18 +`, `18^`, `(1, )` or `* 18`.
+
+    `marks` are the tokens without spaces. Every operator is followed by an
+    operand; an infix operator may be followed by a sign (`2 \\cdot -3`); only a
+    sign may open the answer.
+    """
+    if marks and is_operator(marks[0]) and marks[0] not in SIGNS:
+        return False
+    for index, token in enumerate(marks):
+        if not is_operator(token):
+            continue
+        following = marks[index + 1] if index + 1 < len(marks) else ""
+        signed = token not in SIGNS and following in SIGNS
+        if not (following and (starts_operand(following) or signed)):
+            return False
+    return True
+
+
+def sized_delimiters_pair(marks: list[str]) -> bool:
+    """True when every `\\left` and `\\right` holds a bracket and they pair in order."""
+    open_count = 0
+    for index, token in enumerate(marks):
+        if token not in SIZED_DELIMITERS:
+            continue
+        following = marks[index + 1] if index + 1 < len(marks) else ""
+        if following not in OPENERS + CLOSERS:
+            return False
+        open_count += 1 if token == "\\left" else -1
+        if open_count < 0:
+            return False
+    return open_count == 0
+
+
+def well_formed(tokens: list[str]) -> bool:
+    """The structural rules of the `latex` production over allow-listed tokens."""
+    marks = [token for token in tokens if token != " "]
+    return (
+        states_something(tokens)
+        and brackets_balance(tokens)
+        and variables_are_not_words(tokens)
+        and operators_have_operands(marks)
+        and sized_delimiters_pair(marks)
+    )
+
+
 def read_latex(
     text: str, convention: NumberConvention, variables: bool
 ) -> GrammaticalAnswer | None:
@@ -288,9 +376,7 @@ def read_latex(
         depth += (token in OPENERS) - (token in CLOSERS)
         if not allowed_token(token, depth, variables):
             return None
-    if not states_something(tokens) or not brackets_balance(tokens):
-        return None
-    if not variables_are_not_words(tokens):
+    if not well_formed(tokens):
         return None
     return GrammaticalAnswer(AnswerForm.LATEX, text, None)
 

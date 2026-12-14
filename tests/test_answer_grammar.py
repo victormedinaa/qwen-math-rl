@@ -387,3 +387,66 @@ def test_any_non_ascii_digit_makes_an_answer_ungrammatical(
     probe = f"{text[:position]}{digit}{text[position:]}"
     for answer_type in AnswerType:
         assert parse_answer(probe, AnswerSpec(locale, answer_type)) is None, probe
+
+
+MALFORMED_EXPRESSIONS = [
+    "18 +",
+    "18 -",
+    "18 *",
+    "18 /",
+    "18^",
+    "18 ^",
+    "18 \\times",
+    "18 \\cdot",
+    "18 \\div",
+    "18 =",
+    "* 18",
+    "= 18",
+    "18 + * 2",
+    "18 ** 1",
+    "(18 +)",
+    "18^{}",
+    "(1, )",
+    "\\left 18",
+    "18 \\right",
+    "\\left(18",
+    "18\\right)",
+    "\\right(18\\left)",
+    "\\left(18\\right)\\right)",
+    "18\\text{}",
+    "\\text{}18",
+    "18 \\text{}",
+    "{}",
+    "18{}",
+    "\\text{1}8",
+    "1\\text{8}",
+    "\\text{18}",
+    "18 \\text{ 5}",
+]
+
+
+@pytest.mark.parametrize("answer", MALFORMED_EXPRESSIONS)
+@pytest.mark.parametrize("answer_type", [AnswerType.SCALAR, AnswerType.EXPRESSION])
+@pytest.mark.parametrize("locale", [EN, ES])
+def test_dangling_operators_and_empty_groups_are_outside_the_grammar(
+    answer: str, answer_type: AnswerType, locale: NumberConvention
+) -> None:
+    assert parse_answer(answer, AnswerSpec(locale, answer_type)) is None
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "\\left(18\\right)",
+        "\\left[1 + 2\\right] \\cdot 6",
+        "2 \\cdot -3",
+        "-18 + 36",
+        "90^\\circ",
+        "2^{-1} \\cdot 36",
+        "18 \\text{ thousand}",
+        "18 \\text{kg}",
+        "15 \\text{\\%}",
+    ],
+)
+def test_well_formed_operators_and_unit_groups_stay_grammatical(answer: str) -> None:
+    assert parse_answer(answer, scalar(EN)) is not None
