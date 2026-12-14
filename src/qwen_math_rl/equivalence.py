@@ -5,8 +5,9 @@ seconds, main thread only, and a timeout is logged and returned as a plain
 `False` or `[]`, so a caller cannot tell a timeout from a wrong answer. Here
 each check runs in a persistent spawned worker; if it does not answer within
 `timeout_seconds`, the worker is killed, the check reports `TIMEOUT`, and the
-next check starts a fresh worker. Start-up (importing SymPy) is waited for
-separately, so it never counts against a check.
+next check starts a fresh worker. Start-up (importing SymPy and one warm-up
+comparison per parse mode) is waited for separately, so it never counts
+against a check.
 """
 
 import logging
@@ -24,6 +25,7 @@ LOGGER = logging.getLogger(__name__)
 SHUTDOWN: Final = None
 READY: Final = "ready"
 STARTUP_TIMEOUT_SECONDS: Final = 120.0
+WARM_UP_PAIR: Final = ("18", "\\frac{36}{2}")
 
 
 class Equivalence(StrEnum):
@@ -60,9 +62,21 @@ def compare(mode: ParseMode, gold: str, target: str) -> bool:
     )
 
 
+def warm_up() -> None:
+    """Run one comparison per parse mode so lazy initialisation happens before `READY`.
+
+    The first comparison in a fresh process pays Math-Verify's lazy
+    initialisation: 1.2 s and 5.3 s in two runs at a load average of 17,
+    against under 50 ms for the checks after it. Without this, the first check
+    after every restart is charged that cost and can be reported as a spurious
+    timeout.
+    """
+    for mode in ParseMode:
+        compare(mode, WARM_UP_PAIR[0], WARM_UP_PAIR[1])
+
+
 def serve(requests: Connection, replies: Connection) -> None:
     """Answer `(mode, gold, target)` requests until the shutdown sentinel arrives."""
-    logging.getLogger("math_verify").setLevel(logging.ERROR)
     while (request := requests.recv()) is not SHUTDOWN:
         mode, gold, target = request
         replies.send(compare(ParseMode(mode), gold, target))
@@ -72,6 +86,8 @@ def worker_main() -> None:
     """Entry point of the worker process: `python -m qwen_math_rl.equivalence READ_FD WRITE_FD`."""
     read_fd, write_fd = (int(argument) for argument in sys.argv[1:3])
     replies = Connection(write_fd, readable=False)
+    logging.getLogger("math_verify").setLevel(logging.ERROR)
+    warm_up()
     replies.send(READY)
     serve(Connection(read_fd, writable=False), replies)
 
