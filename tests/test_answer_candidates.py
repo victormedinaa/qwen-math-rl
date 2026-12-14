@@ -68,3 +68,21 @@ def test_spanish_separators_under_the_spanish_convention(
 @pytest.mark.parametrize("text", ["841 o 840", "841 y 840", "entre 839 y 841", "840 (quizás 841)"])
 def test_english_convention_ignores_spanish_separators(text: str) -> None:
     assert len(answer_candidates(text, SCALAR)) == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "spec", "expected"),
+    [
+        ("18 or nineteen", SCALAR, ["18", "nineteen"]),
+        ("18 (maybe nineteen)", SCALAR, ["18", "nineteen"]),
+        ("18, maybe nineteen", SCALAR, ["18", "nineteen"]),
+        ("18 or not", SCALAR, ["18", "not"]),
+        ("18 o diecinueve", SPANISH, ["18", "diecinueve"]),
+        ("I think 18, but I am not sure", SCALAR, ["18"]),
+        ("creo que 18, pero no estoy seguro", SPANISH, ["18"]),
+    ],
+)
+def test_alternatives_without_digits_are_candidates(
+    text: str, spec: AnswerSpec, expected: list[str]
+) -> None:
+    assert answer_candidates(text, spec) == expected
