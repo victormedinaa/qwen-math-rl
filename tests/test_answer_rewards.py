@@ -36,10 +36,14 @@ VERIFIER_TABLE = [
     ("18", tagged("$18"), True, True),
     ("18", tagged("\\$18"), True, True),
     ("18", tagged("18 dollars"), True, True),
+    ("18", tagged("18 apples"), False, False),
+    ("18000", tagged("18 thousand"), True, True),
+    ("18", tagged("18 thousand"), False, True),
+    ("18", tagged("probably 18"), False, False),
     ("18", tagged("18 \\text{ dollars}"), True, True),
-    ("18", tagged("x = 18"), True, True),
+    ("18", tagged("x = 18"), False, False),
     ("18", tagged("\\boxed{18}"), True, True),
-    ("18", tagged("The answer is 18."), True, True),
+    ("18", tagged("The answer is 18."), False, False),
     ("18", tagged("\\frac{36}{2}"), True, True),
     ("18", tagged("36/2"), True, True),
     ("1800", tagged("1,800"), True, True),
@@ -70,22 +74,22 @@ VERIFIER_TABLE = [
     ("\\frac{3}{4}", tagged("\\frac{4}{3}"), False, True),
     ("\\sqrt{2}", tagged("1.41"), False, True),
     ("2\\pi", tagged("6.28"), False, True),
-    ("18", "18", True, False),
-    ("18", "The answer is 18", True, False),
-    ("18", "\\boxed{18}", True, False),
-    ("18", tagged("18") + "\nActually 19", True, False),
-    ("18", "<reasoning>\nwork\n</reasoning>\n<answer>\n18", True, False),
+    ("18", "18", False, False),
+    ("18", "The answer is 18", False, False),
+    ("18", "\\boxed{18}", False, False),
+    ("18", tagged("18") + "\nActually 19", False, False),
+    ("18", "<reasoning>\nwork\n</reasoning>\n<answer>\n18", False, False),
     ("18", tagged("\\boxed{18"), False, False),
     ("18", tagged("{{{"), False, False),
 ]
 
 
-@pytest.mark.parametrize(("gold", "response", "value_right", "format_kept"), VERIFIER_TABLE)
-def test_policy_correctness_and_format_scores(
-    worker: MathVerifyWorker, gold: str, response: str, value_right: bool, format_kept: bool
+@pytest.mark.parametrize(("gold", "response", "paid", "format_kept"), VERIFIER_TABLE)
+def test_policy_pays_only_right_grammatical_answers(
+    worker: MathVerifyWorker, gold: str, response: str, paid: bool, format_kept: bool
 ) -> None:
     judgement = build_answer_reward("policy", worker).judge(response, english(gold))
-    assert (judgement.outcome is Outcome.ACCEPTED) is value_right, judgement.reason
+    assert (judgement.outcome is Outcome.ACCEPTED) is paid, judgement.reason
     assert keeps_contract(response, english(gold).spec) is format_kept
 
 

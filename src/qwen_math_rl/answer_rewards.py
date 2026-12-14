@@ -1,9 +1,12 @@
 """Correctness scores compared in the audit, behind one `AnswerReward` protocol.
 
 Each reward judges whether one response states the right value for a
-`Reference`: the gold answer string and the number convention of the task it
-comes from. The format score is separate (`format_contract`); `rewards` combines
-the two for training. The registry
+`Reference`: the gold answer string, the number convention of the task it
+comes from and the declared answer type. `policy` is the shipped reward: it
+reads only an answer the answer grammar derives inside the one closed answer
+block (`format_contract`), so it never pays a value outside the grammar. The
+lenient reader is an evaluation diagnostic (`lenient_diagnostic`) and is
+deliberately not imported here. The registry
 `REWARD_FACTORIES` maps a config name to a constructor; the composition roots
 (`train`, `audit-rewards`, `verify-answer`) build rewards only through
 `build_answer_reward`.
@@ -18,11 +21,10 @@ from typing import Final, Literal, Protocol, get_args
 
 from trl.rewards import accuracy_reward
 
-from qwen_math_rl.answer_values import has_words_outside_latex
+from qwen_math_rl.answer_grammar import parse_answer
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
-from qwen_math_rl.lenient_answer import lenient_candidates
-from qwen_math_rl.lenient_numerals import looks_like_number, parse_plain_number
-from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.format_contract import Violation, commit_answer
+from qwen_math_rl.numerals import NumberConvention, read_number
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
@@ -120,7 +122,7 @@ class LastNumberReward:
             return rejected("no number in response")
         last = numbers[-1].replace(",", "")
         gold = reference.gold
-        gold_value = parse_plain_number(gold, GOLD_CONVENTION)
+        gold_value = read_number(gold, GOLD_CONVENTION)
         try:
             equal = Decimal(last) == gold_value if gold_value is not None else last == gold
         except InvalidOperation:
@@ -150,50 +152,33 @@ class TrlAccuracyReward:
 
 
 class PolicyVerifier:
-    """The correctness score of the policy verifier: is the stated value right?
+    """The shipped correctness score: the value of the one grammatical answer.
 
-    The answer is extracted leniently (`lenient_answer`): tags, termination and
-    the number of answer blocks do not matter here, they are the format score
-    of `format_contract`. A response with no stated answer, or with more than one
-    candidate value, is rejected.
-
-    Numeric golds are compared exactly as `Decimal` values, with no SymPy and
-    no rounding; the answer is read under the task's convention only
-    (`reference.locale`), never under a second one as a fallback. An answer
-    written with digits and separators that is not valid under that convention
-    is rejected rather than passed on. Other answers, and every non-numeric
-    gold, go to Math-Verify in the worker process.
+    The response must keep the answer contract (`format_contract`): one
+    closed answer block whose content the answer grammar derives. Anything
+    else is refused, whatever value it may state. When both the answer and
+    the gold have an exact value (a quantity or a fraction; golds are read
+    under English conventions) they are compared as rationals, with no SymPy
+    and no rounding. Otherwise the answer's plain text goes to Math-Verify in
+    the worker process.
     """
 
     def __init__(self, worker: MathVerifyWorker) -> None:
         self.worker = worker
 
     def judge(self, response: str, reference: Reference) -> Judgement:
-        candidates = lenient_candidates(response, reference.spec)
-        if not candidates:
-            return rejected("no stated answer")
-        if len(candidates) > 1:
-            return rejected("more than one candidate value")
-        [answer] = candidates
-        gold_value = parse_plain_number(reference.gold, GOLD_CONVENTION)
-        if gold_value is None:
-            return self._symbolic(answer, reference.gold)
-        return self._numeric(answer, reference, gold_value)
-
-    def _numeric(self, answer: str, reference: Reference, gold_value: Decimal) -> Judgement:
-        value = parse_plain_number(answer, reference.locale)
-        if value is not None:
-            return (
-                accepted("numeric: equal") if value == gold_value else rejected("numeric: differs")
+        committed = commit_answer(response, reference.spec)
+        if isinstance(committed, Violation):
+            return rejected(f"format: {committed.value}")
+        answer = committed.answer
+        gold = parse_answer(reference.gold, AnswerSpec(GOLD_CONVENTION, reference.answer_type))
+        if answer.value is None or gold is None or gold.value is None:
+            return from_equivalence(
+                self.worker.check(ParseMode.ANSWER, reference.gold, answer.text)
             )
-        if looks_like_number(answer):
-            return rejected(f"number not valid under the task convention ({reference.locale})")
-        if has_words_outside_latex(answer):
-            return rejected("answer is not a number or expression")
-        return self._symbolic(answer, reference.gold)
-
-    def _symbolic(self, answer: str, gold: str) -> Judgement:
-        return from_equivalence(self.worker.check(ParseMode.ANSWER, gold, answer))
+        return (
+            accepted("exact: equal") if answer.value == gold.value else rejected("exact: differs")
+        )
 
 
 REWARD_FACTORIES: Final[dict[RewardName, Callable[[MathVerifyWorker], AnswerReward]]] = {

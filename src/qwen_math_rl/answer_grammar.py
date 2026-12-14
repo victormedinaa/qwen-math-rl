@@ -4,9 +4,9 @@ The grammar is an allow-list. An answer that it does not derive is a format
 violation and earns nothing, whatever words it holds: spelled-out numbers,
 scale words of the other language, commentary, hedges, bounds (`at least`,
 `como mínimo`), operator words, verdicts and placeholders are all outside it.
-The answer is first normalised by `numerals.normalise_spacing` (math
-delimiters, LaTeX spacing and group spaces), so a space below is one ASCII
-space.
+An answer is one line. It is first normalised by
+`numerals.normalise_spacing` (math delimiters, LaTeX spacing and group
+spaces), so a space below is one ASCII space.
 
 ::
 
@@ -333,6 +333,8 @@ def parse_answer(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     GrammaticalAnswer or None
         None when the grammar does not derive `text`.
     """
+    if "\n" in text.strip():
+        return None
     text = normalise_spacing(text)
     if spec.answer_type is not AnswerType.LIST:
         return read_element(text, spec)
