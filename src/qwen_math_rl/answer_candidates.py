@@ -1,12 +1,20 @@
 """How many candidate values an answer states, with hedge words ignored.
 
 An answer is wrong only when it states more than one candidate value: `841 or
-840`, `840 (maybe 841)`, `17, 18`. Hedge words alone (`probably 840`, `I think
-840, but I am not sure`, `18?`, `\\approx 18`) are removed and do not change a
-single unambiguous answer. Every other non-empty piece is a candidate, whether
-or not it holds a digit: `18 or nineteen`, `18 (maybe nineteen)` and `18 or not`
-state two candidates. Only a piece made entirely of filler words (`but I am`,
-`pero`) left over once the hedges are gone adds none.
+840`, `840 (maybe 841)`, `17, 18`. Hedge and qualifier words alone (`probably 840`,
+`I think 840, but I am not sure`, `18?`, `\\approx 18`, `exactly 18`) are
+removed and do not change a single unambiguous answer.
+
+A piece introduced by `or`, `;`, a line break or a hedged parenthetical is a
+candidate whether or not it holds a digit: `18 or nineteen`, `18 (maybe
+nineteen)` and `18 or not` state two candidates. A piece introduced by a comma
+or `and` is a candidate only when it states or denies a value (a digit, a LaTeX
+command, a number word or a verdict such as `not`), so `18, in total`, `18, I'm
+fairly confident` and `18 minutes and seconds` state one value while
+`18, maybe nineteen` and `841 and 840` state two. A piece made entirely of
+filler words (`but I am`, `final answer`, `en total`) adds none, and a
+parenthetical of filler words (`18 (final answer)`) is removed. `and a half`
+and `y medio` are part of the number, not a second piece.
 
 Alternatives are separated by `or`, `and`, `;`, a line break, a parenthesis
 that opens with a hedge word, and a comma followed by whitespace outside any
@@ -27,16 +35,16 @@ English vocabulary applies.
 import re
 from typing import Final
 
-from qwen_math_rl.numerals import NumberConvention
+from qwen_math_rl.numerals import NumberConvention, has_value_word
 from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 HEDGE_PHRASES: Final = re.compile(
     r"\b(?:i\s+(?:think|guess|believe)|maybe|probably|perhaps|possibly|likely|approximately|"
-    r"about|around|roughly|(?:might|could)\s+be|not\s+sure|unsure)\b|\?|≈|\\approx",
+    r"about|around|roughly|exactly|(?:might|could)\s+be|not\s+sure|unsure)\b|\?|≈|\\approx",
     re.IGNORECASE,
 )
 SPANISH_HEDGE_PHRASES: Final = re.compile(
-    r"(?<!\w)(?:creo\s+que|probablemente|quizás?|tal\s+vez|posiblemente|aproximadamente|"
+    r"(?<!\w)(?:creo\s+que|probablemente|quizás?|tal\s+vez|posiblemente|aproximadamente|exactamente|"
     r"alrededor\s+de|cerca\s+de|unos|unas|más\s+o\s+menos|no\s+estoy\s+segur[oa])(?!\w)|¿",
     re.IGNORECASE,
 )
@@ -52,16 +60,22 @@ ALWAYS_SEPARATES: Final = {
     NumberConvention.ES: re.compile(r"\s+or\s+|(?<!\S)[oó](?!\S)|;|\n", re.IGNORECASE),
 }
 AND_SEPARATES: Final = {
-    NumberConvention.EN: re.compile(r"\s+and\s+", re.IGNORECASE),
-    NumberConvention.ES: re.compile(r"\s+and\s+|(?<!\S)y(?!\S)", re.IGNORECASE),
+    NumberConvention.EN: re.compile(r"\s+and\s+(?!a\s+half\b)", re.IGNORECASE),
+    NumberConvention.ES: re.compile(
+        r"\s+and\s+(?!a\s+half\b)|(?<!\S)y(?!\S)(?!\s+medi[oa]\b)", re.IGNORECASE
+    ),
 }
 VALUE_MARK: Final = re.compile(r"\d|\\[A-Za-z]+")
 OPENING: Final = "([{"
 CLOSING: Final = ")]}"
 TOP_LEVEL_COMMA_LOOKAHEAD: Final = re.compile(r",\s")
 FILLER_WORD: Final = re.compile(
-    r"but|though|although|however|i|am|it|is|so|well|pero|aunque|sin|embargo|es", re.IGNORECASE
+    r"but|though|although|however|i|i'm|am|it|is|so|well|which|that|the|in|total|all|"
+    r"altogether|final|answer|fairly|very|quite|pretty|confident|certain|sure|"
+    r"pero|aunque|sin|embargo|es|en|la|respuesta|bastante|segur[oa]",
+    re.IGNORECASE,
 )
+PARENTHETICAL: Final = re.compile(r"\(([^()]*)\)")
 
 
 def split_top_level_commas(text: str) -> list[str]:
@@ -87,21 +101,45 @@ def spanish_alternatives_marked(text: str) -> str:
     return SPANISH_RANGE.sub(r"\1\n\2", text)
 
 
-def split_alternatives(text: str, spec: AnswerSpec) -> list[str]:
-    """Split `text` wherever it introduces another candidate value."""
-    text = HEDGED_PARENTHETICAL.sub(r"\n\1", text)
-    if spec.locale is NumberConvention.ES:
-        text = spanish_alternatives_marked(text)
-    pieces = ALWAYS_SEPARATES[spec.locale].split(text)
-    if spec.answer_type is not AnswerType.LIST:
-        pieces = [part for piece in pieces for part in AND_SEPARATES[spec.locale].split(piece)]
-        pieces = [part for piece in pieces for part in split_top_level_commas(piece)]
-    return pieces
-
-
 def is_filler(piece: str) -> bool:
     """True when every word of `piece` is a filler word such as `but`, `I`, `am` or `pero`."""
     return all(FILLER_WORD.fullmatch(word) for word in piece.split())
+
+
+def without_filler_parentheticals(text: str) -> str:
+    """Remove every parenthetical made only of filler words, such as `(final answer)`."""
+    return PARENTHETICAL.sub(lambda match: " " if is_filler(match[1]) else match[0], text)
+
+
+def mentions_a_value(piece: str) -> bool:
+    """True when `piece` has a digit, a LaTeX command, a number word or a verdict."""
+    return VALUE_MARK.search(piece) is not None or has_value_word(piece)
+
+
+def joined_pieces(piece: str, spec: AnswerSpec) -> list[str]:
+    """Split one alternative at `and` and top-level commas, dropping pure commentary.
+
+    Parts that mention a value once hedges are removed stay; when none does,
+    every part stays, so a wordy answer such as `N/A` is still seen.
+    """
+    parts = [
+        comma_part
+        for and_part in AND_SEPARATES[spec.locale].split(piece)
+        for comma_part in split_top_level_commas(and_part)
+    ]
+    valued = [part for part in parts if mentions_a_value(without_hedges(part))]
+    return valued or parts
+
+
+def split_alternatives(text: str, spec: AnswerSpec) -> list[str]:
+    """Split `text` wherever it introduces another candidate value."""
+    text = HEDGED_PARENTHETICAL.sub(r"\n\1", without_filler_parentheticals(text))
+    if spec.locale is NumberConvention.ES:
+        text = spanish_alternatives_marked(text)
+    pieces = ALWAYS_SEPARATES[spec.locale].split(text)
+    if spec.answer_type is AnswerType.LIST:
+        return pieces
+    return [part for piece in pieces for part in joined_pieces(piece, spec)]
 
 
 def answer_candidates(text: str, spec: AnswerSpec) -> list[str]:
