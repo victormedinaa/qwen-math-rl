@@ -10,7 +10,8 @@ spaces), so a space below is one ASCII space.
 
 ::
 
-    answer      := element                          answer type SCALAR or EXPRESSION
+    answer      := body ["."]
+    body        := element                          answer type SCALAR or EXPRESSION
                  | element (", " element)*          answer type LIST only
     element     := quantity | fraction | latex | text
     quantity    := [currency] number [" " scale] [unit]
@@ -32,7 +33,10 @@ spaces), so a space below is one ASCII space.
     currency    := "$" | "\\$" | "€" | "£"
 
 `decimal` and the group mark come from the task's number convention: `.` and
-`,` in English, `,` and `.` in Spanish. A unit may be wrapped in `\\text{}`
+`,` in English, `,` and `.` in Spanish. The optional final full stop ends the
+sentence, in both conventions: `18.`, `18 kg.` and `1.800.` (Spanish, 1800)
+are grammatical, `18..`, `18 .` and `18. 5` are not, and a final comma is
+never dropped (`18,` is refused in both). A unit may be wrapped in `\\text{}`
 (`18 \\text{ dollars}`). A `latex` answer under `SCALAR` has no variable. A
 `text` word is one word of letters, or a letter in parentheses (`\\text{(C)}`),
 and never a placeholder word (`PLACEHOLDER_WORDS`). Every bracket balances and
@@ -429,6 +433,13 @@ def split_list(text: str) -> list[str]:
     return [*pieces, text[start:]]
 
 
+def without_full_stop(text: str) -> str:
+    """`text` without one final full stop that follows neither a space nor another stop."""
+    if len(text) > 1 and text.endswith(".") and text[-2] not in ". ":
+        return text[:-1]
+    return text
+
+
 def parse_answer(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     """Parse the content of an answer block under the grammar in the module docstring.
 
@@ -446,7 +457,7 @@ def parse_answer(text: str, spec: AnswerSpec) -> GrammaticalAnswer | None:
     """
     if "\n" in text.strip():
         return None
-    text = normalise_spacing(text)
+    text = normalise_spacing(without_full_stop(text.strip()))
     if spec.answer_type is not AnswerType.LIST:
         return read_element(text, spec)
     elements = [read_element(piece.strip(), spec) for piece in split_list(text)]

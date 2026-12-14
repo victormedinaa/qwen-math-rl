@@ -175,7 +175,6 @@ RIGHT_BUT_UNGRAMMATICAL = [
     (EN, "exactly 18"),
     (EN, "18 apples"),
     (EN, "The answer is 18"),
-    (EN, "18."),
     (ES, "18 veces"),
     (ES, "18 cuartos"),
     (ES, "18 de media"),
@@ -462,3 +461,45 @@ def test_a_list_keeps_every_element_in_order() -> None:
     parsed = parse_answer("-1, 5, 5", AnswerSpec(EN, AnswerType.LIST))
     assert parsed is not None
     assert [member.value for member in parsed.members] == [-1, 5, 5]
+
+
+FULL_STOP_ANSWERS = [
+    (EN, "18.", Fraction(18)),
+    (EN, "18 kg.", Fraction(18)),
+    (EN, "1,800.", Fraction(1800)),
+    (EN, "18.5.", Fraction(37, 2)),
+    (EN, "$18$.", Fraction(18)),
+    (EN, "3/4.", Fraction(3, 4)),
+    (ES, "18.", Fraction(18)),
+    (ES, "18 kg.", Fraction(18)),
+    (ES, "1.800.", Fraction(1800)),
+    (ES, "18,5.", Fraction(37, 2)),
+    (ES, "3 mil euros.", Fraction(3000)),
+]
+
+
+@pytest.mark.parametrize(("locale", "answer", "value"), FULL_STOP_ANSWERS)
+@pytest.mark.parametrize("answer_type", list(AnswerType))
+def test_one_final_full_stop_is_allowed(
+    locale: NumberConvention, answer: str, value: Fraction, answer_type: AnswerType
+) -> None:
+    parsed = parse_answer(answer, AnswerSpec(locale, answer_type))
+    assert parsed is not None
+    assert parsed.value == value
+
+
+@pytest.mark.parametrize(
+    "answer", ["18..", "18 .", "18. 5", "18,", "18.,", "18 kg..", ".", "..", "18 . 5"]
+)
+@pytest.mark.parametrize("locale", [EN, ES])
+def test_a_second_stop_or_a_final_comma_is_outside_the_grammar(
+    answer: str, locale: NumberConvention
+) -> None:
+    for answer_type in (AnswerType.SCALAR, AnswerType.EXPRESSION):
+        assert parse_answer(answer, AnswerSpec(locale, answer_type)) is None
+
+
+@pytest.mark.parametrize(("answer", "value"), [("1.80.", None), ("1,8.", Fraction(9, 5))])
+def test_full_stop_keeps_the_spanish_separators(answer: str, value: Fraction | None) -> None:
+    parsed = parse_answer(answer, scalar(ES))
+    assert (parsed.value if parsed else None) == value
