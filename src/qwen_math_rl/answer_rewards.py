@@ -21,7 +21,7 @@ from trl.rewards import accuracy_reward
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.lenient_answer import lenient_candidates
 from qwen_math_rl.numerals import NumberConvention, looks_like_number, parse_plain_number
-from qwen_math_rl.tasks import AnswerType
+from qwen_math_rl.tasks import AnswerSpec, AnswerType
 
 RewardName = Literal["exact-match", "last-number", "math-verify", "trl-accuracy", "policy"]
 REWARD_NAMES: Final[tuple[RewardName, ...]] = get_args(RewardName)
@@ -44,6 +44,11 @@ class Reference:
     gold: str
     locale: NumberConvention
     answer_type: AnswerType
+
+    @property
+    def spec(self) -> AnswerSpec:
+        """The convention and answer type, without the gold."""
+        return AnswerSpec(self.locale, self.answer_type)
 
 
 class Outcome(StrEnum):
@@ -164,7 +169,7 @@ class PolicyVerifier:
         self.worker = worker
 
     def judge(self, response: str, reference: Reference) -> Judgement:
-        candidates = lenient_candidates(response, reference.answer_type)
+        candidates = lenient_candidates(response, reference.spec)
         if not candidates:
             return rejected("no stated answer")
         if len(candidates) > 1:

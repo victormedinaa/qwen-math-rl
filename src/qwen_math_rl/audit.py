@@ -74,7 +74,7 @@ def under_english(reward: AnswerReward) -> Scorer:
 def score_cases(cases: Sequence[SuiteCase], scorers: Mapping[str, Scorer]) -> list[CaseResult]:
     """Judge every case with every scorer, case-major so progress is visible per case."""
     return [
-        CaseResult(case, name, score(case), keeps_contract(case.response, case.answer_type))
+        CaseResult(case, name, score(case), keeps_contract(case.response, case.reference.spec))
         for case in cases
         for name, score in scorers.items()
     ]

@@ -7,7 +7,7 @@ from qwen_math_rl.equivalence import MathVerifyWorker
 from qwen_math_rl.numerals import NumberConvention
 from qwen_math_rl.rewards import (
     PAYOUTS,
-    format_reward,
+    contract_reward,
     value_and_format_reward,
     value_only_reward,
 )
@@ -43,7 +43,7 @@ def test_right_value_outside_the_contract_pays_only_without_the_gate(
     completions = as_completions(response)
     assert value(completions, answer=["18"], answer_type=SCALAR) == [1.0]
     assert gated(completions, answer=["18"], answer_type=SCALAR) == [0.0]
-    assert format_reward(completions, answer_type=SCALAR) == [0.0]
+    assert contract_reward(EN)(completions, answer_type=SCALAR) == [0.0]
 
 
 def test_naive_reward_pays_the_bare_number() -> None:
@@ -70,7 +70,7 @@ def test_payouts_registry_names_both_rules() -> None:
     ],
 )
 def test_format_reward_is_the_answer_contract(text: str, expected: float) -> None:
-    assert format_reward(as_completions(text), answer_type=SCALAR) == [expected]
+    assert contract_reward(EN)(as_completions(text), answer_type=SCALAR) == [expected]
 
 
 def test_correctness_reads_answers_under_the_task_locale(worker: MathVerifyWorker) -> None:
@@ -84,4 +84,4 @@ def test_commas_follow_the_answer_type_column_not_the_gold(worker: MathVerifyWor
     completions = as_completions(WELL_FORMED.format("-2, 3"), WELL_FORMED.format("-2, 3"))
     kinds = ["list", "expression"]
     assert gated(completions, answer=["-2, 3", "-2, 3"], answer_type=kinds) == [1.0, 0.0]
-    assert format_reward(completions, answer_type=kinds) == [1.0, 0.0]
+    assert contract_reward(EN)(completions, answer_type=kinds) == [1.0, 0.0]

@@ -86,7 +86,7 @@ def test_policy_correctness_and_format_scores(
 ) -> None:
     judgement = build_answer_reward("policy", worker).judge(response, english(gold))
     assert (judgement.outcome is Outcome.ACCEPTED) is value_right, judgement.reason
-    assert keeps_contract(response, answer_type(gold)) is format_kept
+    assert keeps_contract(response, english(gold).spec) is format_kept
 
 
 def test_table_has_at_least_forty_cases() -> None:

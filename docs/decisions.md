@@ -66,7 +66,9 @@ Context: the first policy rejected any answer containing a hedge word (`probably
 
 Choice: a hedged answer is wrong only when it states more than one candidate value. Hedge words are removed; `841 or 840`, `840 (maybe 841)`, `17, 18` and `17; 18` still state two values and are rejected. A comma or `and` separates candidates unless the task data declares the answer a list (see the answer type below). The rules live in `qwen_math_rl.answer_candidates`.
 
-Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite. The hedge and separator vocabulary is English.
+Consequence: `probably 840`, `approximately 840` and `I think 840, but I am not sure` are correct in the suite.
+
+Spanish (added later): under the Spanish convention, `o` (and the older `ó`) always separates candidates, `y` separates like `and`, and `entre X y Y` is rewritten to the two candidates X and Y whatever the answer type, because a range is a hedge between two values. The words match only as whole tokens and case-insensitively: the `y` in `yogures` or `hoy` and a dangling `1.000 y` add no candidate. Spanish hedge phrases (`probablemente`, `quizás`, `tal vez`, `aproximadamente`, `alrededor de`, `unos`, `más o menos`, `creo que`, `no estoy seguro`) are removed before splitting, so the `o` of `más o menos` does not split. English answers keep the English vocabulary only; an English task never splits on `o` or `y`. I left out `u` and `e`, the forms of `o` and `y` before a vowel sound, because they never sit between two numerals.
 
 ## Answer type is declared by the task data
 
