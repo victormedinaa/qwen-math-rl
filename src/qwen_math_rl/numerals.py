@@ -33,11 +33,12 @@ SEPARATORS: Final = {NumberConvention.EN: (",", "."), NumberConvention.ES: (".",
 def number_pattern(convention: NumberConvention) -> str:
     """The regular expression of one signed number under `convention`, without anchors.
 
-    Named groups: `sign`, `integer` (may be empty when the number starts with
-    the decimal separator) and `fraction`.
+    Named groups: `sign`, `integer` and `fraction`, or `sign` and `leading`
+    when the number starts with the decimal separator. Grouped integers are
+    tried first, so a prefix match takes `1 000` whole rather than `1`.
     """
     group, decimal = (re.escape(mark) for mark in SEPARATORS[convention])
-    integer = rf"\d+|[1-9]\d{{0,2}}(?:{group}\d{{3}})+|[1-9]\d{{0,2}}(?: \d{{3}})+"
+    integer = rf"[1-9]\d{{0,2}}(?:{group}\d{{3}})+|[1-9]\d{{0,2}}(?: \d{{3}})+|\d+"
     return (
         rf"(?P<sign>[+\-{MINUS_SIGN}]?)"
         rf"(?:(?P<integer>{integer})(?:{decimal}(?P<fraction>\d+))?|{decimal}(?P<leading>\d+))"
