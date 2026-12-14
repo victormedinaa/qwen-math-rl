@@ -1,18 +1,32 @@
 """Plain-number parsing under English and Spanish writing conventions.
 
 English writes `1,234.5` (comma groups thousands, point marks decimals). Spanish
-as written in Spain writes `1.234,5`, and the word `mil` multiplies by 1000.
-Both accept groups separated by an ASCII space, a no-break space (U+00A0), a
-narrow no-break space (U+202F) or a thin space (U+2009). Some strings are valid
-under both conventions with different values (`1.000`, `1,500`), so a string is
-always read under exactly one convention, chosen by the caller from the task.
+as written in Spain writes `1.234,5`. Both accept groups separated by an ASCII
+space, a no-break space (U+00A0), a narrow no-break space (U+202F) or a thin
+space (U+2009). Some strings are valid under both conventions with different
+values (`1.000`, `1,500`), so a string is always read under exactly one
+convention, chosen by the caller from the task.
 
-Up to three trailing words are read as a unit (`18 apples`, `18 km per hour`)
-unless one of them could change the value or deny it: a number or scale word
-(`nineteen`, `thousand`, `dozen`, `half`, `millones`, `medio`, `pico`), an
-operator or connective (`and`, `minus`, `y`, `menos`) or a verdict (`not`,
-`wrong`, `incorrecto`). Such an answer is not a plain number, so `18 thousand`
-is never read as 18.
+Words after the number are read in three steps. A first scale word of the
+convention's language multiplies (`18 thousand` in English, `2,5 mil` and
+`3 millones` in Spanish) and a first `and a half` or `y medio` adds one half,
+so `18 thousand` is 18000, never 18; a scale word of the other language is
+refused. Then up to three words
+are read as a unit (`18 apples`, `18 años`, `18 one-way tickets`, `18 times as
+many`) unless one of them could change the value or deny it:
+
+- a number, fraction or scale word anywhere (`nineteen`, `half`, `pico`,
+  `bn`, `grand`, `decenas`);
+- a verdict anywhere (`not`, `wrong`, `incorrecto`);
+- a counting noun as the last word (`18 dozen`, but `18 dozen eggs` is a
+  unit);
+- an operator or connective followed by another word, unless that word starts
+  a comparison (`18 minus one` is refused, `18 times`, `18 times as many` and
+  `18 veces más` are units).
+
+Plural fractions (`quarters`, `cuartos`, `thirds`, `tercios`, `halves`) count
+objects and are units. A closing summary phrase (`in total`, `en total`,
+`de media`, `on average`) is removed first.
 """
 
 import re
@@ -28,7 +42,6 @@ class NumberConvention(StrEnum):
     ES = "es"
 
 
-THOUSAND: Final = Decimal(1000)
 GROUP_SPACES: Final = ("\u00a0", "\u202f", "\u2009")
 LATEX_SPACES: Final = re.compile(r"\\[,;: ]|~")
 LATEX_TEXT: Final = re.compile(r"\\(?:text|mathrm|textrm|mbox)\s*\{([^{}]*)\}")
@@ -39,18 +52,51 @@ PERCENT_SUFFIX: Final = re.compile(
     r"(?:\s*(?:\\%|%)|\s+(?:per\s*cent|por\s+ciento))$", re.IGNORECASE
 )
 ASSIGNMENT_PREFIX: Final = re.compile(r"^[A-Za-z]\s*=\s*")
-SPANISH_THOUSANDS_WORD: Final = re.compile(r"\s+mil$", re.IGNORECASE)
-TRAILING_UNIT_WORDS: Final = re.compile(r"(?:\s+[A-Za-z]+){1,3}$")
-VALUE_CHANGING_WORD: Final = re.compile(
+WORD: Final = r"[^\W\d_]+(?:-[^\W\d_]+)*"
+TRAILING_WORDS: Final = re.compile(rf"(?:\s+{WORD})+$")
+MAX_UNIT_WORDS: Final = 3
+HALF: Final = Decimal("0.5")
+SUMMARY_PHRASE: Final = re.compile(
+    r"\s+(?:in\s+total|in\s+all|altogether|on\s+average|en\s+total|de\s+media|en\s+promedio)$",
+    re.IGNORECASE,
+)
+MULTIPLIERS: Final = {
+    NumberConvention.EN: {
+        "hundred": Decimal(100),
+        "thousand": Decimal(1000),
+        "million": Decimal(10**6),
+        "billion": Decimal(10**9),
+    },
+    NumberConvention.ES: {
+        "mil": Decimal(1000),
+        "millón": Decimal(10**6),
+        "millon": Decimal(10**6),
+        "millones": Decimal(10**6),
+    },
+}
+HALF_PHRASES: Final = (("and", "a", "half"), ("y", "medio"), ("y", "media"))
+NUMBER_WORD: Final = re.compile(
     r"zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|"
-    r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|"
-    r"\w+illions?|dozens?|half|halves|quarters?|thirds?|point|"
-    r"and|or|plus|minus|times|over|squared|cubed|not|no|wrong|incorrect|false|is|"
+    r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+    r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)-\w+|"
+    r"hundreds?|thousands?|\w+illions?|half|quarter|third|"
     r"cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|"
     r"catorce|quince|dieci\w+|veint\w+|treinta|cuarenta|cincuenta|sesenta|setenta|"
-    r"ochenta|noventa|cien|cientos?|\w+cientos|\w+cientas|\w+illones|millardos?|"
-    r"docenas?|medio|media|cuartos?|tercios?|pico|coma|y|o|u|e|mas|menos|"
-    r"incorrect[oa]|mal|fals[oa]|es",
+    r"ochenta|noventa|cien|cientos?|\w+cientos|\w+cientas|mil|millón|millon|\w+illones|"
+    r"millardos?|medio|media|cuarto|tercio|pico|"
+    r"bn|k|grand|lakhs?|crores?|decenas?|centenar(?:es)?|millar(?:es)?",
+    re.IGNORECASE,
+)
+VERDICT_WORD: Final = re.compile(
+    r"not|no|wrong|incorrect|false|incorrect[oa]|mal|fals[oa]", re.IGNORECASE
+)
+COUNTING_NOUN: Final = re.compile(r"dozens?|docenas?|score|gross", re.IGNORECASE)
+OPERATOR_WORD: Final = re.compile(
+    r"and|or|plus|minus|times|over|point|is|y|o|u|e|mas|más|menos|coma|veces|es",
+    re.IGNORECASE,
+)
+COMPARISON_START: Final = re.compile(
+    r"as|more|fewer|less|larger|bigger|smaller|greater|longer|higher|mas|más|menos|mayor|menor",
     re.IGNORECASE,
 )
 NUMBER_LIKE: Final = re.compile(r"^[+-]?[\d.,\s]*\d[\d.,\s]*$")
@@ -102,18 +148,52 @@ def read_number(text: str, convention: NumberConvention) -> Decimal | None:
         return None
 
 
+def changes_the_value(words: list[str], index: int) -> bool:
+    """True when `words[index]` could change or deny the number the words follow."""
+    word, following = words[index], words[index + 1 :]
+    if NUMBER_WORD.fullmatch(word) or VERDICT_WORD.fullmatch(word):
+        return True
+    if COUNTING_NOUN.fullmatch(word):
+        return not following
+    if OPERATOR_WORD.fullmatch(word):
+        return bool(following) and COMPARISON_START.fullmatch(following[0]) is None
+    return False
+
+
+def has_value_word(text: str) -> bool:
+    """True when `text` holds a number, fraction, scale or verdict word."""
+    words = text.split()
+    return any(NUMBER_WORD.fullmatch(w) or VERDICT_WORD.fullmatch(w) for w in words)
+
+
+def scaled(
+    number: Decimal, words: list[str], convention: NumberConvention
+) -> tuple[Decimal, list[str]]:
+    """Apply a leading scale word or half phrase; return the value and the words left."""
+    lowered = [word.lower() for word in words]
+    multipliers = MULTIPLIERS[convention]
+    if lowered and lowered[0] in multipliers:
+        return number * multipliers[lowered[0]], words[1:]
+    for phrase in HALF_PHRASES:
+        if tuple(lowered[: len(phrase)]) == phrase:
+            return number + HALF.copy_sign(number), words[len(phrase) :]
+    return number, words
+
+
 def read_with_convention(text: str, convention: NumberConvention) -> Decimal | None:
-    """Apply the Spanish `mil` multiplier and unit stripping, then the grammar."""
-    if convention is NumberConvention.ES and SPANISH_THOUSANDS_WORD.search(text):
-        base = read_number(SPANISH_THOUSANDS_WORD.sub("", text), convention)
-        return None if base is None else base * THOUSAND
+    """Read the number, then a scale word or half phrase and unit words after it."""
+    text = SUMMARY_PHRASE.sub("", text)
     direct = read_number(text, convention)
     if direct is not None:
         return direct
-    units = TRAILING_UNIT_WORDS.search(text)
-    if units is None or any(map(VALUE_CHANGING_WORD.fullmatch, units[0].split())):
+    tail = TRAILING_WORDS.search(text)
+    number = None if tail is None else read_number(text[: tail.start()], convention)
+    if tail is None or number is None:
         return None
-    return read_number(text[: units.start()], convention)
+    value, units = scaled(number, tail[0].split(), convention)
+    if len(units) > MAX_UNIT_WORDS or any(changes_the_value(units, i) for i in range(len(units))):
+        return None
+    return value
 
 
 def parse_plain_number(text: str, convention: NumberConvention) -> Decimal | None:
