@@ -346,3 +346,44 @@ def test_quantity_text_is_the_scaled_value_without_its_unit() -> None:
     parsed = parse_answer("2,5 mil euros", scalar(ES))
     assert parsed is not None
     assert parsed.text == "2500"
+
+
+NON_ASCII_DIGIT_PROBES = [
+    "2³",
+    "10⁶",
+    "18²",
+    "18 ²",
+    "18₂",
+    "18①",
+    "18⁰",
+    "\uff11\uff18",
+    "1\uff18",
+    "18^²",
+    "\\frac{18²}{1}",
+    "18² dollars",
+    "$18²",
+    "18²/1",
+]
+
+
+@pytest.mark.parametrize("answer", NON_ASCII_DIGIT_PROBES)
+@pytest.mark.parametrize("answer_type", [AnswerType.SCALAR, AnswerType.EXPRESSION])
+@pytest.mark.parametrize("locale", [EN, ES])
+def test_non_ascii_digits_are_outside_the_grammar(
+    answer: str, answer_type: AnswerType, locale: NumberConvention
+) -> None:
+    assert parse_answer(answer, AnswerSpec(locale, answer_type)) is None
+
+
+NON_ASCII_DIGITS = st.characters(categories=("Nd", "No", "Nl"), exclude_characters="0123456789")
+
+
+@given(grammatical_quantities(), NON_ASCII_DIGITS, st.data())
+def test_any_non_ascii_digit_makes_an_answer_ungrammatical(
+    quantity: tuple[NumberConvention, str, Fraction, bool], digit: str, data: st.DataObject
+) -> None:
+    locale, text, _, _ = quantity
+    position = data.draw(st.integers(0, len(text)))
+    probe = f"{text[:position]}{digit}{text[position:]}"
+    for answer_type in AnswerType:
+        assert parse_answer(probe, AnswerSpec(locale, answer_type)) is None, probe

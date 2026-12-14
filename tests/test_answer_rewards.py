@@ -187,3 +187,33 @@ def test_timed_out_verification_scores_zero_and_is_counted() -> None:
         assert judgement.outcome is Outcome.TIMEOUT
         assert judgement.reward == 0.0
         assert short_worker.timeouts == 1
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold"),
+    [
+        ("2³", "2"),
+        ("2³", "8"),
+        ("10⁶", "10"),
+        ("10⁶", "1000000"),
+        ("18²", "18"),
+        ("18 ²", "18"),
+        ("\\boxed{18²}", "18"),
+        ("18₂", "18"),
+        ("18①", "18"),
+        ("18⁰", "18"),
+        ("\uff11\uff18", "18"),
+    ],
+)
+@pytest.mark.parametrize("answer_type", [AnswerType.SCALAR, AnswerType.EXPRESSION])
+@pytest.mark.parametrize("locale", [EN, ES])
+def test_policy_pays_nothing_for_non_ascii_digits(
+    worker: MathVerifyWorker,
+    answer: str,
+    gold: str,
+    answer_type: AnswerType,
+    locale: NumberConvention,
+) -> None:
+    reference = Reference(gold, locale, answer_type)
+    assert build_answer_reward("policy", worker).judge(tagged(answer), reference).reward == 0.0
+    assert not keeps_contract(tagged(answer), reference.spec)
