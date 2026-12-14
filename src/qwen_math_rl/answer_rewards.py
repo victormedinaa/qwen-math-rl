@@ -13,7 +13,7 @@ deliberately not imported here. The registry
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
@@ -21,7 +21,7 @@ from typing import Final, Literal, Protocol, get_args
 
 from trl.rewards import accuracy_reward
 
-from qwen_math_rl.answer_grammar import parse_answer
+from qwen_math_rl.answer_grammar import GrammaticalAnswer, parse_answer
 from qwen_math_rl.equivalence import Equivalence, MathVerifyWorker, ParseMode
 from qwen_math_rl.format_contract import Violation, commit_answer
 from qwen_math_rl.numerals import NumberConvention, read_number
@@ -160,7 +160,9 @@ class PolicyVerifier:
     the gold have an exact value (a quantity or a fraction; golds are read
     under English conventions) they are compared as rationals, with no SymPy
     and no rounding. Otherwise the answer's plain text goes to Math-Verify in
-    the worker process.
+    the worker process. Under `LIST` the answer must state as many values as
+    the gold and match it as a multiset: each gold value pairs with exactly
+    one stated value, in any order, so `-1, 5, 5` does not equal `-1, 5`.
     """
 
     def __init__(self, worker: MathVerifyWorker) -> None:
@@ -172,13 +174,47 @@ class PolicyVerifier:
             return rejected(f"format: {committed.value}")
         answer = committed.answer
         gold = parse_answer(reference.gold, AnswerSpec(GOLD_CONVENTION, reference.answer_type))
-        if answer.value is None or gold is None or gold.value is None:
+        if gold is None:
             return from_equivalence(
                 self.worker.check(ParseMode.ANSWER, reference.gold, answer.text)
             )
+        if reference.answer_type is AnswerType.LIST:
+            return self.judge_list(answer.members, gold.members)
+        return self.judge_value(answer, gold)
+
+    def judge_value(self, answer: GrammaticalAnswer, gold: GrammaticalAnswer) -> Judgement:
+        """Compare one value: exactly when both have a rational value, else with Math-Verify."""
+        if answer.value is None or gold.value is None:
+            return from_equivalence(self.worker.check(ParseMode.ANSWER, gold.text, answer.text))
         return (
             accepted("exact: equal") if answer.value == gold.value else rejected("exact: differs")
         )
+
+    def judge_list(
+        self, stated: Sequence[GrammaticalAnswer], expected: Sequence[GrammaticalAnswer]
+    ) -> Judgement:
+        """Pair every stated value with a distinct gold value, or refuse."""
+        if len(stated) != len(expected):
+            return rejected(f"list: {len(stated)} values for a gold of {len(expected)}")
+        unmatched = list(expected)
+        for value in stated:
+            match = self.first_equal(value, unmatched)
+            if isinstance(match, Judgement):
+                return match
+            unmatched.pop(match)
+        return accepted("list: same values")
+
+    def first_equal(
+        self, value: GrammaticalAnswer, candidates: Sequence[GrammaticalAnswer]
+    ) -> int | Judgement:
+        """The index of the first candidate equal to `value`, or the refusal or timeout."""
+        for index, candidate in enumerate(candidates):
+            judgement = self.judge_value(value, candidate)
+            if judgement.outcome is Outcome.TIMEOUT:
+                return judgement
+            if judgement.outcome is Outcome.ACCEPTED:
+                return index
+        return rejected(f"list: {value.text} is not among the gold values")
 
 
 REWARD_FACTORIES: Final[dict[RewardName, Callable[[MathVerifyWorker], AnswerReward]]] = {
