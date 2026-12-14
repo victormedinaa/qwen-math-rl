@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from qwen_math_rl.mgsm import (
+    DEFAULT_PATH,
     MGSM_ES,
     ChecksumMismatchError,
     PinnedFile,
@@ -67,3 +68,13 @@ def test_missing_file_names_the_download_command(tmp_path: Path) -> None:
 def test_pin_is_a_commit_and_a_sha256() -> None:
     assert "/4b1e7a43efb517abadd16041e8b47f3be975c76e/mgsm/mgsm_es.tsv" in MGSM_ES.url
     assert len(MGSM_ES.sha256) == 64
+
+
+COMMITTED = Path(__file__).parent.parent / DEFAULT_PATH
+MGSM_ES_PROBLEMS = 250
+
+
+def test_committed_copy_is_the_pinned_file_and_parses() -> None:
+    problems = load_mgsm_es(COMMITTED)
+    assert len(problems) == MGSM_ES_PROBLEMS
+    assert {p.task for p in problems} == {"mgsm-es"}
